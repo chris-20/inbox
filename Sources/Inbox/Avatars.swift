@@ -63,7 +63,9 @@ struct Avatar: View {
         let avatars = Avatars.shared
         Group {
             if let image = avatars.image(for: person.email) {
+                // 8 % larger: a round logo's own rim (refurbed's) would peek out at the circle's four edges.
                 Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fill)
+                    .scaleEffect(1.08)
                     .frame(width: size, height: size)
                     .background(Color.white)
                     .clipShape(Circle())

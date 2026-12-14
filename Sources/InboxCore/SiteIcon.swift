@@ -2,13 +2,18 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// A company's own icon for its senders (PayPal, Preply): apple-touch-icon, then the icon its home
-/// page names, then favicon.ico, straight from the site, no cookies, no third party. Kept as PNG in a folder; a miss is
-/// remembered for 30 days (".miss": the older ".none" misses predate the home page step). On the Mac and the iPhone.
+/// A company's own icon for its senders (PayPal, Preply): the largest of apple-touch-icon, the icons
+/// its home page names and favicon.ico, on the site and its www., straight from the site, no cookies,
+/// no third party. Kept as PNG in a folder. A miss is remembered for 30 days, but only when every
+/// site answered (a timeout tries again next time); ".miss2": older misses predate these rules.
+/// On the Mac and the iPhone.
 public enum SiteIcon {
+    /// Big enough to stop looking: sharp in the largest circle Inbox draws.
+    static let sharp = 120
+
     public static func fetch(_ site: String, folder: URL) async -> Data? {
         let fm = FileManager.default
-        let file = folder.appendingPathComponent(site + ".png"), miss = folder.appendingPathComponent(site + ".miss")
+        let file = folder.appendingPathComponent(site + ".png"), miss = folder.appendingPathComponent(site + ".miss2")
         if let data = try? Data(contentsOf: file) { return data }
         if let date = (try? fm.attributesOfItem(atPath: miss.path))?[.modificationDate] as? Date, date > Date().addingTimeInterval(-30 * 86_400) { return nil }
         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -20,26 +25,36 @@ public enum SiteIcon {
         config.httpAdditionalHeaders = ["User-Agent": "Inbox"]
         let session = URLSession(configuration: config)
         defer { session.finishTasksAndInvalidate() }
+        // No answer at all (a timeout, no network): not a miss to remember.
+        var unanswered = false
         func get(_ url: URL, limit: Int = 300_000) async -> (Data, URL)? {
-            guard let (data, response) = try? await session.data(from: url),
-                  (response as? HTTPURLResponse)?.statusCode == 200, data.count < limit,
+            guard let (data, response) = try? await session.data(from: url) else { unanswered = true; return nil }
+            guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < limit,
                   let final = response.url, final.scheme == "https" else { return nil }
             return (data, final)
         }
-        func keep(_ url: URL?) async -> Data? {
-            guard let url, let (data, _) = await get(url), let png = png(data) else { return nil }
-            try? png.write(to: file)
-            return png
+        var best: (png: Data, width: Int)?
+        /// Keeps the largest so far; true once it's sharp enough to stop.
+        func consider(_ url: URL?) async -> Bool {
+            guard let url, let (data, _) = await get(url), let found = png(data) else { return false }
+            if found.width > best?.width ?? 0 { best = found }
+            return found.width >= sharp
         }
-        if let png = await keep(URL(string: "https://\(site)/apple-touch-icon.png")) { return png }
-        // The home page says where its icon is (PayPal's on paypalobjects.com, Upstash's under /icons).
-        if let home = URL(string: "https://\(site)/"), let (html, base) = await get(home, limit: 3_000_000) {
-            for link in links(in: String(decoding: html, as: UTF8.self), base: base) {
-                if let png = await keep(link) { return png }
+        search: for host in [site, "www." + site] {
+            if await consider(URL(string: "https://\(host)/apple-touch-icon.png")) { break search }
+            // The home page says where its icon is (PayPal's on paypalobjects.com, Upstash's under /icons).
+            if let home = URL(string: "https://\(host)/"), let (html, base) = await get(home, limit: 3_000_000) {
+                for link in links(in: String(decoding: html, as: UTF8.self), base: base) where await consider(link) { break search }
             }
+            if await consider(URL(string: "https://\(host)/favicon.ico")) { break search }
+            // LinkedIn answers on www. only; with a good one already, www. adds nothing.
+            if (best?.width ?? 0) >= 64 { break }
         }
-        if let png = await keep(URL(string: "https://\(site)/favicon.ico")) { return png }
-        fm.createFile(atPath: miss.path, contents: nil)
+        if let best {
+            try? best.png.write(to: file)
+            return best.png
+        }
+        if !unanswered { fm.createFile(atPath: miss.path, contents: nil) }
         return nil
     }
 
@@ -68,14 +83,14 @@ public enum SiteIcon {
         return nil
     }
 
-    /// The largest picture in the file as PNG, if it's a real image at least 16 px wide.
-    static func png(_ data: Data) -> Data? {
+    /// The largest picture in the file as PNG with its width, if it's a real image at least 16 px wide.
+    static func png(_ data: Data) -> (png: Data, width: Int)? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return nil }
         let best = (0..<CGImageSourceGetCount(source)).compactMap { CGImageSourceCreateImageAtIndex(source, $0, nil) }.max { $0.width < $1.width }
         guard let image = best, image.width >= 16 else { return nil }
         let out = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(out, UTType.png.identifier as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(dest, image, nil)
-        return CGImageDestinationFinalize(dest) ? out as Data : nil
+        return CGImageDestinationFinalize(dest) ? (out as Data, image.width) : nil
     }
 }

@@ -19,7 +19,7 @@ import Testing
     }
 
     @Test func keepsRealIconsAsPNG() {
-        #expect(SiteIcon.png(image(180)) != nil)
+        #expect(SiteIcon.png(image(180))?.width == 180)
     }
 
     @Test func rejectsTinyAndNonImages() {

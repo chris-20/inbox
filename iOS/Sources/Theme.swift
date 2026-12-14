@@ -50,7 +50,8 @@ struct Avatar: View {
             .background(Ink.chip, in: Circle())
             .overlay {
                 if websiteIcons, let site = email.flatMap(SenderSite.of), let icon = SiteIcons.shared.images[site] {
-                    Image(uiImage: icon).resizable().scaledToFill().frame(width: size, height: size)
+                    // 8 % larger: a round logo's own rim (refurbed's) would peek out at the circle's four edges.
+                    Image(uiImage: icon).resizable().scaledToFill().scaleEffect(1.08).frame(width: size, height: size)
                         .background(Color.white).clipShape(Circle())
                         .overlay(Circle().strokeBorder(Color.primary.opacity(0.08)))
                 }
