@@ -112,6 +112,20 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(read.waitForExistence(timeout: 3), "the read mail didn't come back")
     }
 
+    /// Pulling past a mail's end opens the next one in the list.
+    func testPullingPastTheEndOpensTheNextMail() {
+        let row = app.staticTexts["Studio visit on Thursday"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Pull for the next mail"].firstMatch.waitForExistence(timeout: 5), "no hint at the end")
+        let window = app.windows.firstMatch
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        from.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "kenji@watanabe-design.example")).firstMatch.waitForExistence(timeout: 5),
+                      "the next mail didn't open")
+    }
+
     /// Tapping the sender in a mail lists all their mail.
     func testSenderShowsAllTheirMail() {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch

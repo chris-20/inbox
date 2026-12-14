@@ -1068,3 +1068,5 @@
 "Unread Only" = "仅未读";
 "No unread mail." = "没有未读邮件。";
 "Translate from %@" = "从%@翻译";
+"Pull for the next mail" = "上拉查看下一封邮件";
+"Release for the next mail" = "松开查看下一封邮件";

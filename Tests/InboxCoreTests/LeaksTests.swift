@@ -48,4 +48,14 @@ import Foundation
         #expect(SenderSite.of("alias@privaterelay.appleid.com") == nil)
         #expect(SenderSite.of("broken") == nil)
     }
+
+    /// Hide My Email and Sign in with Apple: the icon of the sender the relay address spells.
+    @Test func relayAddressesSpellTheirSender() {
+        #expect(SenderSite.spelled("noreply_at_ebay_de_x7k2p9q4@icloud.com") == "noreply@ebay.de")
+        #expect(SenderSite.spelled("info_at_jobagent_stepstone_de_5ldtvpd8ng_0@privaterelay.appleid.com") == "info@jobagent.stepstone.de")
+        #expect(SenderSite.of("no-reply_at_revolut_com_ab12cd34@icloud.com") == "revolut.com")
+        #expect(SenderSite.of("info_at_jobagent_stepstone_de_5ldtvpd8ng_0@privaterelay.appleid.com") == "stepstone.de")
+        #expect(SenderSite.spelled("noreply@ebay.de") == nil)
+        #expect(SenderSite.spelled("friend@icloud.com") == nil)
+    }
 }

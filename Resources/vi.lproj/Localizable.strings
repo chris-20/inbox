@@ -1068,3 +1068,5 @@
 "Unread Only" = "Chỉ thư chưa đọc";
 "No unread mail." = "Không có thư chưa đọc.";
 "Translate from %@" = "Dịch từ %@";
+"Pull for the next mail" = "Kéo để xem thư tiếp theo";
+"Release for the next mail" = "Thả ra để xem thư tiếp theo";

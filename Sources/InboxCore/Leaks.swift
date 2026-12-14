@@ -73,6 +73,21 @@ public enum Leaks {
 /// Whose website icon may stand for a sender: a company's own domain,
 /// never a mail provider's (a Gmail address is a person, not Google).
 public enum SenderSite {
+    /// The sender a relay address spells, for its icon only (never for trust: anyone can write such
+    /// an address): noreply_at_ebay_de_x7k2p9@icloud.com is noreply@ebay.de, and
+    /// info_at_jobagent_stepstone_de_5ldtvpd8ng_0@privaterelay.appleid.com is info@jobagent.stepstone.de.
+    /// The random tail is cut back to the last all-letter part, the domain's ending.
+    public static func spelled(_ email: String) -> String? {
+        let parts = email.lowercased().split(separator: "@")
+        guard parts.count == 2, Leaks.relayDomains.contains(String(parts[1])),
+              let at = parts[0].range(of: "_at_") else { return nil }
+        let user = parts[0][..<at.lowerBound]
+        var labels = parts[0][at.upperBound...].split(separator: "_").map(String.init)
+        while let last = labels.last, !(2...6).contains(last.count) || !last.allSatisfy(\.isLetter) { labels.removeLast() }
+        guard !user.isEmpty, labels.count >= 2 else { return nil }
+        return "\(user)@\(labels.joined(separator: "."))"
+    }
+
     static let providers: Set<String> = [
         "gmail.com", "googlemail.com", "icloud.com", "me.com", "mac.com", "appleid.com", "outlook.com", "hotmail.com",
         "live.com", "msn.com", "yahoo.com", "ymail.com", "aol.com", "yandex.ru", "yandex.com", "ya.ru", "mail.ru", "gmx.de", "gmx.net",
@@ -80,7 +95,7 @@ public enum SenderSite {
     ]
 
     public static func of(_ email: String) -> String? {
-        let site = Leaks.site(email)
+        let site = Leaks.site(spelled(email) ?? email)
         guard site.contains("."), !providers.contains(site),
               !site.hasPrefix("hotmail."), !site.hasPrefix("yahoo."), !site.hasPrefix("outlook.") else { return nil }
         return site

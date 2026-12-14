@@ -1068,3 +1068,5 @@
 "Unread Only" = "Nur ungelesene";
 "No unread mail." = "Keine ungelesenen Mails.";
 "Translate from %@" = "Übersetzen: %@";
+"Pull for the next mail" = "Ziehen für die nächste Mail";
+"Release for the next mail" = "Loslassen für die nächste Mail";

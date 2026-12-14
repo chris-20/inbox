@@ -7,6 +7,12 @@ import InboxCore
 /// HTML as on the Mac: scripts off, nothing loaded from the web.
 struct MessageView: View {
     let message: MessageSummary
+    /// The mail below this one in the list: pulling past the end opens it.
+    var next: MessageSummary? = nil
+    var openNext: () -> Void = {}
+    /// How far past the end the page is pulled (points), and whether that's far enough.
+    @State private var pull: CGFloat = 0
+    private static let pullToNext: CGFloat = 70
     /// HTML mail from edge to edge, no rounded card around it. False: the card with the 20-pt margins, as before.
     static let edgeToEdge = true
     @Environment(PhoneStore.self) private var store
@@ -159,7 +165,29 @@ struct MessageView: View {
                 if thread.count > 1 { earlier }
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
+            // Past the end: the next mail, and "release" once pulled far enough.
+            if let next {
+                VStack(spacing: 4) {
+                    Image(systemName: pull >= Self.pullToNext ? "arrow.up.circle.fill" : "arrow.up.circle").font(.system(size: 22))
+                    Text(pull >= Self.pullToNext ? "Release for the next mail".ui : "Pull for the next mail".ui).font(.system(size: 13, weight: .semibold))
+                    Text(next.subject.isEmpty ? "(no subject)".ui : next.subject).font(.system(size: 13)).lineLimit(1)
+                }
+                .foregroundStyle(Ink.muted)
+                .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 100)
+                .opacity(min(1, max(0.25, pull / Self.pullToNext)))
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { openNext() }
+            }
         }
+        .onScrollGeometryChange(for: CGFloat.self) { g in
+            // How far the bottom is pulled past the end (a short mail's end is the screen's).
+            g.contentOffset.y + g.containerSize.height - max(g.contentSize.height, g.containerSize.height) + g.contentInsets.bottom
+        } action: { _, now in pull = max(0, now) }
+        .onScrollPhaseChange { old, new in
+            if old == .interacting, new != .interacting, next != nil, pull >= Self.pullToNext { openNext() }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: pull >= Self.pullToNext) { _, now in now && next != nil }
         .navigationBarTitleDisplayMode(.inline)
         // The mail's own Archive, Trash and Reply take the bottom; the tabs step aside, as in Mail.
         .toolbar(.hidden, for: .tabBar)
@@ -442,5 +470,21 @@ struct IconChip: ViewModifier {
             .background(Ink.chip, in: Circle())
             .contentShape(Circle())
             .buttonStyle(.plain)
+    }
+}
+
+/// A mail from the list, and the ones below it: pulling past a mail's end opens the next in place.
+struct MessagePager: View {
+    @Environment(PhoneStore.self) private var store
+    @State var current: MessageSummary
+
+    var body: some View {
+        let list = store.visible
+        let next = list.firstIndex { $0.id == current.id }.flatMap { i in list.indices.contains(i + 1) ? list[i + 1] : nil }
+        MessageView(message: current, next: next) {
+            if let next { withAnimation(.snappy) { current = next } }
+        }
+        .id(current.id)
+        .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)))
     }
 }

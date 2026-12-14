@@ -99,7 +99,7 @@ struct MailList: View {
         .navigationTitle(selecting ? String(format: "%lld selected".ui, picked.count) : title)
         .navigationSubtitle(selecting ? "" : subtitle)
         .navigationDestination(for: String.self) { id in
-            if let m = store.messages.first(where: { $0.id == id }) { MessageView(message: m) }
+            if let m = store.messages.first(where: { $0.id == id }) { MessagePager(current: m) }
         }
         .refreshable { await store.refresh() }
         .task { await store.refresh() }
