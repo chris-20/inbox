@@ -57,10 +57,10 @@
         <h4>Inbox</h4><div class="sub"></div>
         <div class="pchips"><span class="on">All</span><span>i</span><span>G</span></div>
         <div class="prows"></div>
-        <div class="tabbar glass" aria-hidden="true">
-          <span class="pcal"><small>${new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</small><b>${new Date().getDate()}</b></span>
-          <span class="pfield">${s("search")}<em>Search</em>${s("filter")}</span>
-          <span class="pnew">${s("compose")}</span>
+        <div class="tabbar" aria-hidden="true">
+          <span class="pcal glass"><small>${new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</small><b>${new Date().getDate()}</b></span>
+          <span class="pfield glass">${s("search")}<em>Search</em>${s("filter")}</span>
+          <span class="pnew glass">${s("compose")}</span>
         </div>
       </div>
       <div class="view msg" aria-live="polite"></div>
@@ -92,6 +92,7 @@
         <div class="prow${m.unread ? " unread" : ""}" data-id="${m.id}" role="button" tabindex="0">
           <i class="dot"></i><div class="pav">${m.ini}<em class="${m.acct}">${m.acct}</em></div>
           <b>${m.name}</b><time>${m.t}</time><div class="ps">${m.subj}</div>
+          ${m.body && !m.code ? `<div class="ppv">${m.body.join(" ")}</div>` : ""}
           ${m.code ? `<span class="pcode${st.copied ? " copied" : ""}">${m.code.slice(0, 3)} ${m.code.slice(3)}<button data-copy>${st.copied ? "Copied" : "Copy"}</button></span>` : ""}
         </div></div>`).join("");
     const n = shown.filter((m) => m.unread).length;
@@ -189,7 +190,6 @@
   root.addEventListener("pointerup", end); root.addEventListener("pointercancel", end);
 
   // Liquid Glass: the tab bar shows the rows behind it, the reply sheet its own content.
-  Lens.attach($(".tabbar"), rows);
   Lens.attach($(".sheet .cancel"), $(".sheet"));
 
   // Tour

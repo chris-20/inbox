@@ -193,13 +193,13 @@
     reader.innerHTML = `
       <div class="tools">
         <button class="back" data-back aria-label="Back">${svg("back")}</button>
-        <span class="cap">
+        <span class="cap glass">
           <button data-archive aria-label="Archive" title="Archive">${svg("archive")}</button>
           <button data-archive="trash" aria-label="Delete" title="Delete">${svg("trash")}</button>
           <button aria-label="Flag" title="Flag">${svg("flag")}</button>
           <button aria-label="Star" title="Star">${svg("star")}</button>
         </span>
-        <span class="cap"><button aria-label="Reply" title="Reply">${svg("reply")}</button></span>
+        <span class="cap glass"><button aria-label="Reply" title="Reply">${svg("reply")}</button></span>
       </div>
       <div class="page${state.fresh === false ? "" : " enter"}">
         <h3>${m.subject}</h3>

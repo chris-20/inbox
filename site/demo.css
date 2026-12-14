@@ -319,9 +319,7 @@
 .row .codechip { grid-column: auto; }
 /* The mail's buttons in two glass capsules. */
 .tools { gap: 10px; }
-.tools .cap { display: inline-flex; gap: 0; padding: 2px 4px; border-radius: 999px;
-  background: color-mix(in srgb, var(--w-chip) 70%, transparent); backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-ink) 10%, transparent), 0 1px 3px rgb(0 0 0 / .12); }
+.tools .cap { display: inline-flex; gap: 0; padding: 2px 4px; border-radius: 999px; }
 .tools .cap button { border-radius: 999px; }
 /* Verified as a word; Load images and Translate as small buttons under it. */
 .from { align-items: flex-start; }

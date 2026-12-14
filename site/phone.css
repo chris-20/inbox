@@ -331,17 +331,19 @@ button.glass:active { transform: scale(1.08); }
 /* The account's letter in its colour, as in the app. */
 .pav em.i, .pav em.G { border-radius: 50%; color: #fff; box-shadow: 0 0 0 2px var(--p-bg); font-weight: 800; }
 .pav em.i { background: #3B82F6; } .pav em.G { background: #F59E0B; }
-/* The app's bar: the calendar, search with the unread filter, a new mail. */
-.tabbar { left: 12px; right: 12px; transform: none; gap: 10px; padding: 0; background: none; box-shadow: none; align-items: center; }
-.tabbar > span { width: auto; padding: 0; flex-direction: row; }
-.tabbar .pcal, .tabbar .pnew { width: 50px; height: 50px; border-radius: 50%; justify-content: center; align-items: center; flex: none;
-  background: color-mix(in srgb, var(--p-bg) 55%, transparent); backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px rgba(127,127,127,.25), 0 4px 14px rgba(0,0,0,.18); }
+/* The app's bar: three pieces of glass (the page's .glass), the calendar, search with the unread
+   filter and a new mail; the bar itself is only their row. */
+.tabbar { left: 14px; right: 14px; bottom: 22px; transform: none; display: flex; gap: 10px; padding: 0; align-items: center;
+  background: none; box-shadow: none; border-radius: 0; }
+.tabbar > span { position: relative; width: auto; padding: 0; border-radius: 999px; color: var(--p-ink); flex-direction: row; }
+.tabbar .pcal, .tabbar .pnew { width: 48px; height: 48px; flex: none; justify-content: center; align-items: center; border-radius: 50%; }
 .tabbar .pcal { flex-direction: column; gap: 0; }
-.tabbar .pcal small { font-size: 8px; font-weight: 700; color: #22c55e; letter-spacing: .02em; }
-.tabbar .pcal b { font-size: 17px; line-height: 1; }
-.tabbar .pfield { flex: 1; height: 50px; border-radius: 999px; gap: 8px; padding: 0 14px; align-items: center; color: var(--p-muted);
-  background: color-mix(in srgb, var(--p-bg) 55%, transparent); backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px rgba(127,127,127,.25), 0 4px 14px rgba(0,0,0,.18); font-size: 15px; font-weight: 500; }
+.tabbar .pcal small { font-size: 8px; font-weight: 700; color: #22c55e; letter-spacing: .02em; line-height: 1.1; }
+.tabbar .pcal b { font-size: 16px; line-height: 1; }
+.tabbar .pfield { flex: 1; min-width: 0; height: 48px; gap: 8px; padding: 0 14px; align-items: center; color: var(--p-muted); font-size: 15px; font-weight: 500; }
 .tabbar .pfield em { flex: 1; font-style: normal; }
 .tabbar .pfield svg, .tabbar .pnew svg { width: 21px; height: 21px; }
+/* Two lines of the mail's text, as in the app. */
+.prow .ppv { grid-column: 3 / 5; font-size: 13.5px; line-height: 1.35; color: var(--p-muted); margin-top: 1px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prow-wrap { max-height: 150px; }
