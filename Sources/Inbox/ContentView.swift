@@ -859,6 +859,8 @@ struct CodeChip: View {
 // MARK: Message
 
 struct MessageView: View {
+    /// The open mail's translation: its buttons sit in the header, its text below.
+    @State private var translation = TranslationState()
     /// The reader's visible height: a long HTML mail is at most this tall and scrolls inside.
     @State private var readerHeight: CGFloat = 0
     @Environment(MailStore.self) private var store
@@ -932,7 +934,8 @@ struct MessageView: View {
                     Text(m.subject.isEmpty ? "(no subject)" : m.subject)
                         .font(size: 20, weight: .semibold)
                         .textSelection(.enabled)
-                    HStack(spacing: 12) {
+                    // Top-aligned: Verified level with the sender's name, the mail's buttons under it.
+                    HStack(alignment: .top, spacing: 12) {
                         Avatar(person: m.from, size: 34)
                         VStack(alignment: .leading, spacing: 1) {
                             SenderName(message: m)
@@ -958,9 +961,14 @@ struct MessageView: View {
                             UnsubscribeButton(message: m, how: how)
                         }
                         // A pass only says which domain sent it. With phishing signs, or in Junk, no green badge at all.
-                        if let auth = store.bodies[m.id]?.auth,
-                           auth.verdict != .verified || (store.phishing(m).isEmpty && store.folder(.junk, of: m.accountID)?.name != m.mailbox) {
-                            TrustBadge(auth: auth, domain: Leaks.site(store.realSender(m)))
+                        VStack(alignment: .trailing, spacing: 8) {
+                            if let auth = store.bodies[m.id]?.auth,
+                               auth.verdict != .verified || (store.phishing(m).isEmpty && store.folder(.junk, of: m.accountID)?.name != m.mailbox) {
+                                TrustBadge(auth: auth, domain: Leaks.site(store.realSender(m)))
+                            }
+                            if let body = store.bodies[m.id] {
+                                TranslateControls(id: m.id, text: body.text, html: body.html, state: translation)
+                            }
                         }
                     }
                     if !store.phishing(m).isEmpty { PhishingCard(signs: store.phishing(m), sender: m.from.email) }
@@ -1002,7 +1010,7 @@ struct MessageView: View {
                     }
                     if let body = store.bodies[m.id] {
                         let thread = store.conversation(of: m).filter { $0.id != m.id }
-                        TranslatableBody(id: m.id, text: body.text, html: body.html) {
+                        TranslatableBody(id: m.id, html: body.html, state: translation) {
                             if let html = body.html {
                                 MailHTMLBody(id: m.id, html: html)
                             } else {

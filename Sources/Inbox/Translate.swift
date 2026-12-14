@@ -11,16 +11,42 @@ enum TranslateTarget {
     }
 }
 
-/// A mail's text in the chosen language, with Apple's own translation (on
-/// the Mac; macOS may first offer to download the language pair). The bar
-/// shows when the mail is in another language than the one chosen, or, with
-/// the Mac's language, in none of the Mac's languages.
-struct TranslatableBody<Original: View>: View {
+/// One mail's translation, shared by its buttons (in the header, under Verified) and its text below.
+@MainActor @Observable
+final class TranslationState {
+    /// The mail this is about: another one starts afresh.
+    var id = ""
+    var translated: String?
+    var showing = false
+    var working = false
+    var failed: String?
+    var request = 0
+    /// The language pair isn't on the Mac yet: macOS asks to download it on the first Translate.
+    var needsDownload = false
+
+    func reset(for id: String) { self.id = id; translated = nil; showing = false; failed = nil; working = false }
+
+    func start() {
+        if translated != nil { showing = true; return }
+        working = true
+        request += 1
+    }
+}
+
+/// The two small buttons in a mail's header, under Verified: Load images, and Translate with
+/// its arrow for the language (Apple's translation, on the Mac; macOS may first offer to download
+/// the pair). Translate shows when the mail is in another language than the one chosen, or, with
+/// the Mac's language, in none of the Mac's languages; a language you picked keeps it, so the
+/// arrow can switch back even on mail already in it.
+struct TranslateControls: View {
+    @Environment(MailStore.self) private var store
+    @AppStorage("loadRemoteImages") private var alwaysLoad = false
+    @AppStorage("autoTranslate") private var auto = false
+    @AppStorage("translateTarget") private var target = ""
     let id: String
     let text: String
-    /// An HTML mail is translated in place, run of text by run, so its layout stays.
     var html: String? = nil
-    @ViewBuilder var original: Original
+    let state: TranslationState
 
     /// What goes to the translator: the HTML's text runs, or the text's paragraphs.
     private var pieces: [String] {
@@ -34,91 +60,62 @@ struct TranslatableBody<Original: View>: View {
         return translated.joined(separator: "\n\n")
     }
 
-    @Environment(MailStore.self) private var store
-    @AppStorage("loadRemoteImages") private var alwaysLoad = false
-    @AppStorage("autoTranslate") private var auto = false
-    @AppStorage("translateTarget") private var target = ""
-    @State private var translated: String?
-    @State private var showing = false
-    @State private var working = false
-    @State private var failed: String?
-    @State private var request: Int = 0
-    /// The language pair isn't on the Mac yet: macOS asks to download it on the first Translate.
-    @State private var needsDownload = false
-
     private func offered(_ language: String?) -> Bool {
         // The demo shows nobody's language settings in screenshots.
-        guard let language, !MailStore.demo else { return false }
-        // A language you picked keeps the button, so the arrow can switch back even on mail already in it.
-        return target.isEmpty ? MailLanguage.isForeign(language) : true
+        guard language != nil, !MailStore.demo else { return false }
+        return target.isEmpty ? MailLanguage.isForeign(language!) : true
     }
+
+    /// Already in the language picked: nothing to translate.
+    private func already(_ language: String?) -> Bool { !target.isEmpty && MailLanguage.same(language ?? "", target) }
 
     var body: some View {
         let language = MailLanguage.detect(text)
         let offer = offered(language)
         let remote = html.map { !alwaysLoad && !store.remoteAllowed.contains(id) && MailHTML.hasRemoteContent($0) } ?? false
-        VStack(alignment: .leading, spacing: 12) {
-            if remote || offer {
-                HStack(spacing: 8) {
-                    Spacer(minLength: 0)
-                    if remote {
-                        Button { store.remoteAllowed.insert(id) } label: {
-                            Image(systemName: "photo").font(size: 13).frame(width: 30, height: 28).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .background(Palette.wash, in: Capsule())
-                        .help("Load images. They're off, so the sender can't see that you opened this.".ui)
-                        .accessibilityLabel("Load images")
-                    }
-                    if #available(macOS 15.0, *), offer, let language { translateButton(language) }
+        HStack(spacing: 8) {
+            if remote {
+                Button { store.remoteAllowed.insert(id) } label: {
+                    Image(systemName: "photo").font(size: 13).frame(width: 30, height: 28).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .background(Palette.wash, in: Capsule())
+                .help("Load images. They're off, so the sender can't see that you opened this.".ui)
+                .accessibilityLabel("Load images")
             }
-            if let failed {
-                HStack(spacing: 8) {
-                    Text(failed).font(size: 11.5).foregroundStyle(Palette.unsafe).fixedSize(horizontal: false, vertical: true)
-                    Button("Languages…") {
-                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension?translation")!)
-                    }
-                    .font(size: 11.5)
-                }
-            }
-            if showing, let translated, html != nil {
-                MailHTMLBody(id: id, html: translated)
-            } else if showing, let translated {
-                Text(translated)
-                    .font(size: 14).lineSpacing(5).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                original
-            }
+            if #available(macOS 15.0, *), offer, let language { translateButton(language) }
         }
-        .onAppear { if auto, offer, translated == nil, !already(language) { start() } }
-        .onChange(of: id) { reset(); if auto, offered(MailLanguage.detect(text)), !already(MailLanguage.detect(text)) { start() } }
+        .onAppear {
+            if state.id != id { state.reset(for: id) }
+            if auto, offer, state.translated == nil, !already(language) { state.start() }
+        }
+        .onChange(of: id) {
+            state.reset(for: id)
+            if auto, offered(MailLanguage.detect(text)), !already(MailLanguage.detect(text)) { state.start() }
+        }
         // Another language chosen: what was translated is in the old one.
-        .onChange(of: target) { reset() }
+        .onChange(of: target) { state.reset(for: id) }
     }
-
-    /// Already in the language picked: nothing to translate.
-    private func already(_ language: String?) -> Bool { !target.isEmpty && MailLanguage.same(language ?? "", target) }
 
     /// The small capsule: the icon translates (or shows the original again), the arrow picks the language.
     @available(macOS 15.0, *)
     private func translateButton(_ language: String) -> some View {
         let name = Locale.current.localizedString(forLanguageCode: language) ?? language
         let same = already(language)
+        let showing = state.showing && state.id == id
         return HStack(spacing: 0) {
-            Button { if showing { showing = false } else { start() } } label: {
+            Button { if showing { state.showing = false } else { state.start() } } label: {
                 Group {
-                    if working { ProgressView().controlSize(.small) }
+                    if state.working { ProgressView().controlSize(.small) }
                     else { Image(systemName: "translate").symbolVariant(showing ? .fill : .none) }
                 }
                 .font(size: 13).frame(width: 30, height: 28).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(working || (same && !showing))
+            .disabled(state.working || (same && !showing))
             .opacity(same && !showing ? 0.35 : 1)
             .help(showing ? "Show Original".ui
-                  : needsDownload ? String(format: "Translate from %@. macOS downloads %@ once, then it works offline.".ui, name, name)
+                  : state.needsDownload ? String(format: "Translate from %@. macOS downloads %@ once, then it works offline.".ui, name, name)
                   : String(format: "Translate from %@".ui, name))
             .accessibilityLabel(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name))
             Menu {
@@ -135,13 +132,13 @@ struct TranslatableBody<Original: View>: View {
         }
         .padding(.trailing, 4)
         .background(Palette.wash, in: Capsule())
-        .modifier(TranslateTask(source: language, target: target, pieces: pieces, request: request) { result in
-            working = false
+        .modifier(TranslateTask(source: language, target: target, pieces: pieces, request: state.request) { result in
+            state.working = false
             switch result {
-            case .success(let t): translated = assemble(t); showing = true; failed = nil; needsDownload = false
+            case .success(let t): state.translated = assemble(t); state.showing = true; state.failed = nil; state.needsDownload = false
             case .failure(let e):
                 // Cancelled is what macOS reports when its language download didn't happen.
-                failed = (e is CancellationError || "\(e)".lowercased().contains("cancel"))
+                state.failed = (e is CancellationError || "\(e)".lowercased().contains("cancel"))
                     ? "The language wasn't downloaded. Click Translate with Inbox in front, or add it in System Settings.".ui
                     : e.localizedDescription
             }
@@ -149,16 +146,40 @@ struct TranslatableBody<Original: View>: View {
         .task(id: language + "→" + target) {
             let to = target.isEmpty ? Locale.current.language : Locale.Language(identifier: target)
             let status = await LanguageAvailability().status(from: Locale.Language(identifier: language), to: to)
-            needsDownload = status == .supported
+            state.needsDownload = status == .supported
         }
     }
+}
 
-    private func reset() { translated = nil; showing = false; failed = nil; working = false }
+/// A mail's text, or its translation once Translate (in the header) has one.
+struct TranslatableBody<Original: View>: View {
+    let id: String
+    var html: String? = nil
+    let state: TranslationState
+    @ViewBuilder var original: Original
 
-    private func start() {
-        if translated != nil { showing = true; return }
-        working = true
-        request += 1
+    var body: some View {
+        let mine = state.id == id
+        VStack(alignment: .leading, spacing: 12) {
+            if mine, let failed = state.failed {
+                HStack(spacing: 8) {
+                    Text(failed).font(size: 11.5).foregroundStyle(Palette.unsafe).fixedSize(horizontal: false, vertical: true)
+                    Button("Languages…") {
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension?translation")!)
+                    }
+                    .font(size: 11.5)
+                }
+            }
+            if mine, state.showing, let translated = state.translated, html != nil {
+                MailHTMLBody(id: id, html: translated)
+            } else if mine, state.showing, let translated = state.translated {
+                Text(translated)
+                    .font(size: 14).lineSpacing(5).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                original
+            }
+        }
     }
 }
 
