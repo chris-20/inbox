@@ -112,6 +112,16 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(read.waitForExistence(timeout: 3), "the read mail didn't come back")
     }
 
+    /// A subscription about to renew gets its card, with a reminder a week before.
+    func testRenewalCard() {
+        let row = app.staticTexts["Your Premium plan"].firstMatch
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Renews on")).firstMatch.waitForExistence(timeout: 5),
+                      "no renewal card")
+    }
+
     /// Pulling past a mail's end opens the next one in the list.
     func testPullingPastTheEndOpensTheNextMail() {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch

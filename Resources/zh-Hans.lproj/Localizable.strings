@@ -1080,3 +1080,10 @@
 "Translate from %@. macOS downloads %@ once, then it works offline." = "从%@翻译。macOS 会下载一次%@，之后可离线使用。";
 "Lines per mail" = "每封邮件行数";
 "In the list: sender, subject and the mail's first lines" = "列表中：发件人、主题和邮件开头几行";
+"Renews on %@" = "将于%@续订";
+"Ends on %@" = "将于%@结束";
+"Cancel by %@" = "须于%@前取消";
+"Remind Me" = "提醒我";
+"Adds a reminder a week before, while there's time to cancel" = "提前一周提醒，趁还来得及取消";
+"A reminder a week before, while there's time to cancel" = "提前一周提醒，趁还来得及取消";
+"%@ · %@" = "%@ · %@";

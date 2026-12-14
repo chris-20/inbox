@@ -24,13 +24,28 @@ public enum DateFinder {
 
     /// `bulk`: a newsletter or other mass mail (it has an unsubscribe header). Its dates without
     /// a time are nearly always offers and balances, so only dates with a time are kept there.
+    /// Where the quoted history starts: "Am 14. Dezember 2026 um 10:20 UTC schrieb …", "On … wrote:",
+    /// "-----Original Message-----", or Outlook's "From: … / Sent: …" block. Its dates are when older
+    /// mails were written, not events.
+    static let quoteStart = try! NSRegularExpression(pattern: [
+        #"^[ \t]*(am|on|le|el|il|op)\b[^\n]{0,160}\b(schrieb|wrote|a écrit|escribió|ha scritto|schreef|написал[аи]?)\b"#,
+        #"^[ \t]*-{2,}[ \t]*(original message|ursprüngliche nachricht|forwarded message|weitergeleitete nachricht)"#,
+        #"^[ \t]*(from|von):[^\n]*\n[ \t]*(sent|gesendet|date|datum):"#,
+    ].joined(separator: "|"), options: [.caseInsensitive, .anchorsMatchLines])
+
     public static func find(in text: String, now: Date = Date(), calendar: Calendar = .current, bulk: Bool = false) -> [FoundDate] {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return [] }
+        // Only what's new in this mail: up to its quoted history, and no "> " lines.
+        let all = text as NSString
+        let cut = quoteStart.firstMatch(in: text, range: NSRange(location: 0, length: all.length))?.range.location ?? all.length
+        let fresh = all.substring(to: cut).components(separatedBy: "\n").filter { !$0.hasPrefix(">") }.joined(separator: "\n")
+        let text = fresh
         let ns = text as NSString
         var out: [FoundDate] = []
         for match in detector.matches(in: text, range: NSRange(location: 0, length: min(ns.length, 20_000))) {
             guard var date = match.date else { continue }
             let written = ns.substring(with: match.range)
+            date = dayFirst(written, date, calendar: calendar)
             // "until 31 December": a deadline (an offer ending), read as starting now. Not an event.
             if written.range(of: #"^(until|till|til|by|through|bis|до)\b"#, options: [.regularExpression, .caseInsensitive]) != nil { continue }
             let before = ns.substring(with: NSRange(location: max(0, match.range.location - 28),
@@ -62,6 +77,41 @@ public enum DateFinder {
 
     /// Something that names a day, not only a clock time ("10:00-14:00" is opening hours), and
     /// not "Hier": German "here", which the detector reads as French "yesterday".
+    /// "01.02.2027" is the 1st of February wherever it's written with dots; the detector, on an
+    /// English Mac, reads it the American way (2 January). The day and month put right, the time kept.
+    static func dayFirst(_ written: String, _ date: Date, calendar: Calendar) -> Date {
+        guard let m = written.range(of: #"\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})?"#, options: .regularExpression) else { return date }
+        let parts = written[m].split(separator: ".").compactMap { Int($0) }
+        guard parts.count >= 2, (1...31).contains(parts[0]), (1...12).contains(parts[1]) else { return date }
+        var c = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        c.day = parts[0]; c.month = parts[1]
+        if parts.count == 3 { c.year = parts[2] < 100 ? 2000 + parts[2] : parts[2] }
+        return calendar.date(from: c) ?? date
+    }
+
+    static let germanMonths = ["januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7,
+                               "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12]
+    static let germanDate = try! NSRegularExpression(
+        pattern: #"\b(\d{1,2})\.\s*(januar|jänner|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(\s+\d{4})?"#,
+        options: .caseInsensitive)
+
+    /// "30. Dezember 2026", which the detector doesn't read on an English Mac: (range, day at noon).
+    static func germanDates(in s: NSString, now: Date, calendar: Calendar) -> [(NSRange, Date)] {
+        germanDate.matches(in: s as String, range: NSRange(location: 0, length: s.length)).compactMap { m in
+            guard let day = Int(s.substring(with: m.range(at: 1))),
+                  let month = germanMonths[s.substring(with: m.range(at: 2)).lowercased()] else { return nil }
+            var year = m.range(at: 3).location != NSNotFound ? Int(s.substring(with: m.range(at: 3)).trimmingCharacters(in: .whitespaces)) : nil
+            if year == nil {
+                // No year: the next such day.
+                let y = calendar.component(.year, from: now)
+                let thisYear = calendar.date(from: DateComponents(year: y, month: month, day: day, hour: 12))
+                year = (thisYear ?? now) < now ? y + 1 : y
+            }
+            guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) else { return nil }
+            return (m.range, date)
+        }
+    }
+
     static func hasDay(_ s: String) -> Bool {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if t == "hier" { return false }

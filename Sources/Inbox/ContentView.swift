@@ -733,57 +733,43 @@ struct MessageRow: View {
                 .fill(message.seen ? .clear : Palette.ink)
                 .frame(width: 8, height: 8)
                 .padding(.top, 14)
-            // Choosing: the picture turns into the tick, so nothing moves aside.
-            Group {
-                if ticking {
-                    Image(systemName: picked ? "checkmark" : "").font(size: 15, weight: .bold).foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(picked ? Color.accentColor : Palette.wash, in: Circle())
-                        .overlay(Circle().strokeBorder(picked ? .clear : Palette.muted.opacity(0.5), lineWidth: 1.5))
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                        .accessibilityHidden(true)
-                } else {
-                    Avatar(person: message.from, size: 34, mark: mark, markColor: account?.color ?? .gray)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                }
-            }
-            .animation(.snappy(duration: 0.2), value: ticking)
-            .animation(.snappy(duration: 0.2), value: picked)
-            .padding(.top, 2)
+            // Choosing: the account letter on the picture becomes the tick box; nothing else changes.
+            Avatar(person: message.from, size: 34, mark: mark, markColor: account?.color ?? .gray, ticked: ticking ? picked : nil)
+                .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(message.from.display).lineLimit(1)
-                        .font(size: 13, weight: message.seen ? .regular : .semibold)
-                        .foregroundStyle(message.seen ? Palette.ink.opacity(0.85) : Palette.ink)
-                    Spacer(minLength: 4)
-                    Text(Self.time(message.date)).font(size: 11.5).foregroundStyle(Palette.muted)
-                    // The star, as on the iPhone: gold when on; the outline only while the pointer is here.
-                    if let star {
-                        Button(action: star) {
-                            Image(systemName: message.flagged ? "star.fill" : "star").font(size: 12)
-                                .foregroundStyle(message.flagged ? Self.gold : Palette.muted)
-                                .frame(width: 18, height: 18).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .opacity(message.flagged || hovering ? 1 : 0)
-                        .help(message.flagged ? "Remove star" : "Star")
-                        .accessibilityLabel(message.flagged ? "Remove star" : "Star")
-                    } else if message.flagged {
-                        Image(systemName: "star.fill").font(size: 12).foregroundStyle(Self.gold).accessibilityLabel("Starred")
-                    }
-                }
-                HStack(spacing: 4) {
-                    Text(message.subject.isEmpty ? "(no subject)" : message.subject)
-                        .font(size: 12.5, weight: message.seen ? .regular : .medium)
-                        .foregroundStyle(message.seen ? Palette.muted : Palette.ink)
-                        .lineLimit(1)
-                }
+                Text(message.from.display).lineLimit(1)
+                    .font(size: 13, weight: message.seen ? .regular : .semibold)
+                    .foregroundStyle(message.seen ? Palette.ink.opacity(0.85) : Palette.ink)
+                Text(message.subject.isEmpty ? "(no subject)" : message.subject)
+                    .font(size: 12.5, weight: message.seen ? .regular : .medium)
+                    .foregroundStyle(message.seen ? Palette.muted : Palette.ink)
+                    .lineLimit(1)
                 if let preview, lines > 2 {
                     Text(preview).font(size: 12).foregroundStyle(Palette.muted).lineLimit(lines - 2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let code {
                     CodeChip(code: code, messageID: message.id).padding(.top, 3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Time, and the star under it (as on the iPhone): the text keeps clear of both.
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(Self.time(message.date)).font(size: 11.5).foregroundStyle(Palette.muted)
+                if let star {
+                    Button(action: star) {
+                        Image(systemName: message.flagged ? "star.fill" : "star").font(size: 13)
+                            .foregroundStyle(message.flagged ? Self.gold : Palette.muted)
+                            .frame(width: 22, height: 22).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    // The outline only while the pointer is here; gold when on.
+                    .opacity(message.flagged || hovering ? 1 : 0)
+                    .help(message.flagged ? "Remove star" : "Star")
+                    .accessibilityLabel(message.flagged ? "Remove star" : "Star")
+                } else if message.flagged {
+                    Image(systemName: "star.fill").font(size: 13).foregroundStyle(Self.gold).frame(width: 22, height: 22)
+                        .accessibilityLabel("Starred")
                 }
             }
         }
@@ -989,6 +975,7 @@ struct MessageView: View {
                         // schema.org data first; else flights written out as text (Trip.com and the like).
                         let found = body.html.map(Reservations.find(inHTML:)) ?? []
                         let bookings = found.isEmpty ? Reservations.flights(inText: body.text) : found
+                        if let renewal = Renewals.find(in: body.text) { RenewalCard(renewal: renewal, message: m) }
                         if answerInvites, let invite = body.calendar.flatMap(Invitation.init) {
                             InvitationCard(invite: invite, message: m)
                         } else if !bookings.isEmpty {

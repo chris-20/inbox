@@ -109,7 +109,11 @@ struct MessageView: View {
                 }
                 if !signs.isEmpty { phishingCard(signs) }
                 if let code = store.code(for: message) { codeCard(code) }
-                if let body = store.bodies[message.id], let found = DateFinder.find(in: body.text, bulk: body.unsubscribe != nil).first {
+                let renewal = store.bodies[message.id].flatMap { Renewals.find(in: $0.text) }
+                if let renewal { renewalCard(renewal) }
+                // The same day as the renewal: its card says it already.
+                if let body = store.bodies[message.id], let found = DateFinder.find(in: body.text, bulk: body.unsubscribe != nil).first,
+                   renewal.map({ !Calendar.current.isDate($0.date, inSameDayAs: found.start) }) ?? true {
                     dateCard(found)
                 }
                 if store.isDraft(message) {
@@ -382,6 +386,32 @@ struct MessageView: View {
     }
 
     private struct ProposalBox: Identifiable { let proposal: AddEventSheet.Proposal; var id: Date { proposal.start } }
+
+    /// A subscription renewing or ending, or the last day to cancel: a reminder a week before.
+    private func renewalCard(_ r: Renewal) -> some View {
+        let day = r.date.formatted(.dateTime.day().month(.abbreviated).year())
+        let (icon, words): (String, String) = switch r.kind {
+        case .renews: ("arrow.triangle.2.circlepath", String(format: "Renews on %@".ui, day))
+        case .ends: ("calendar.badge.clock", String(format: "Ends on %@".ui, day))
+        case .cancelBy: ("calendar.badge.exclamationmark", String(format: "Cancel by %@".ui, day))
+        }
+        return Button {
+            adding = AddEventSheet.Proposal(title: String(format: "%@ · %@".ui, message.from.display, words), start: r.remindOn(),
+                                            allDay: true, zone: nil, sender: String(format: "%@'s mail".ui, message.from.display))
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon).foregroundStyle(Ink.muted)
+                Text(words).font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
+                Spacer(minLength: 6)
+                Text("Remind Me".ui).font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.ink)
+                    .padding(.horizontal, 12).frame(height: 30).background(Ink.ground, in: Capsule())
+            }
+            .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
+            .background(Ink.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Adds a reminder a week before, while there's time to cancel".ui)
+    }
 
     private func codeCard(_ code: String) -> some View {
         VStack(spacing: 12) {

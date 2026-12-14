@@ -21,6 +21,15 @@ import Testing
         #expect(MailPreview.clean("&#847;\u{200C} &#847;\u{200C} Hallo") == "Hallo")
     }
 
+    @Test func styleSheetsInTheTextAreGone() {
+        #expect(MailPreview.text("Show up for your future self .tableClass { margin: 0px 0px; padding: 0 } Your lesson is at 10.")
+                == "Show up for your future self Your lesson is at 10.")
+        #expect(MailPreview.clean("Hi\n@media screen and (max-width:600px) { .col { width: 100% !important; } td { display: block; } }\nBye")
+                == "Hi\n\nBye")
+        #expect(MailPreview.clean("Lesson soon .tableClass { margin: 0px 0px") == "Lesson soon")
+        #expect(MailPreview.clean("Use {name} in templates.") == "Use {name} in templates.")
+    }
+
     @Test func stopsAtTheQuote() {
         let body = "Perfect, thanks.\n\nOn Dec 6, 2026 at 10:09 PM, Mara wrote:\n> Thursday at 10?"
         #expect(MailPreview.text(body) == "Perfect, thanks.")

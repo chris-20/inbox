@@ -245,3 +245,33 @@ struct AddEventView: View {
         }
     }
 }
+
+/// A subscription renewing or ending, or the last day to cancel: a reminder a week before, while
+/// there's time to cancel.
+struct RenewalCard: View {
+    let renewal: Renewal
+    let message: MessageSummary
+    @State private var adding = false
+
+    var body: some View {
+        let day = renewal.date.formatted(.dateTime.day().month(.abbreviated).year())
+        let (icon, words): (String, String) = switch renewal.kind {
+        case .renews: ("arrow.triangle.2.circlepath", String(format: "Renews on %@".ui, day))
+        case .ends: ("calendar.badge.clock", String(format: "Ends on %@".ui, day))
+        case .cancelBy: ("calendar.badge.exclamationmark", String(format: "Cancel by %@".ui, day))
+        }
+        HStack(spacing: 10) {
+            Image(systemName: icon).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            Text(words).font(size: 12.5, weight: .semibold)
+            Spacer(minLength: 8)
+            Button("Remind Me") { adding = true }
+                .help("A reminder a week before, while there's time to cancel".ui)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Palette.wash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .sheet(isPresented: $adding) {
+            AddEventView(found: FoundDate(text: renewal.text, start: renewal.remindOn(), allDay: true, zone: nil), message: message,
+                         title0: String(format: "%@ · %@".ui, message.from.display, words))
+        }
+    }
+}

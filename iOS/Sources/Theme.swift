@@ -41,6 +41,8 @@ struct Avatar: View {
     var mark: String?
     /// The account's colour for its letter.
     var markColor: Color? = nil
+    /// Choosing: the corner shows a tick box instead of the letter (nil: not choosing).
+    var ticked: Bool? = nil
     var size: CGFloat = 40
     @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
@@ -69,7 +71,15 @@ struct Avatar: View {
             .onChange(of: websiteIcons) { load() }
             .onChange(of: fromContacts) { load() }
             .overlay(alignment: .bottomTrailing) {
-                if let mark {
+                if let ticked {
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy))
+                        .foregroundStyle(.white).opacity(ticked ? 1 : 0)
+                        .frame(width: 20, height: 20)
+                        .background(ticked ? Color.green : Ink.ground, in: Circle())
+                        .overlay(Circle().strokeBorder(ticked ? Ink.ground : Ink.muted, lineWidth: 1.5))
+                        .offset(x: 3, y: 3)
+                        .animation(.snappy(duration: 0.18), value: ticked)
+                } else if let mark {
                     Text(mark)
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(markColor == nil ? Ink.muted : .white)

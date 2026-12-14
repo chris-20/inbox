@@ -967,6 +967,10 @@ final class PhoneStore {
                      long, html: "<table><tr><td><p>" + long + "</p><img src=\"https://img.shop.example/\(k).png\"></td></tr></table>")
             }
         }
+        // A subscription about to renew, three weeks from now (made up), for the renewal card.
+        let renews = now.addingTimeInterval(21 * 86_400).formatted(Date.FormatStyle(date: .long, time: .omitted).locale(Locale(identifier: "en_GB")))
+        mail(21, 0, "Streamly", "billing@streamly.example", "Your Premium plan", minutes: 60 * 30, seen: true,
+             "Thanks for watching with Streamly.\n\nYour Premium plan renews on \(renews) for €9.99. You can cancel any time in your account.")
         mail(1, 1, "GitHub", "noreply@github.com", "Your GitHub sign-in code", minutes: 1, seen: false,
              "Here is your GitHub sign-in code: 482913\n\nIt expires in 10 minutes. If you didn't try to sign in, you can ignore this mail.")
         mail(2, 0, "Mara Lindqvist", "mara@studio.example", "Studio visit on Thursday", minutes: 18, seen: false,

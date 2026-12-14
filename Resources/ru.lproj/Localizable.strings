@@ -1080,3 +1080,10 @@
 "Translate from %@. macOS downloads %@ once, then it works offline." = "Перевести с языка: %@. macOS загрузит %@ один раз, дальше работает офлайн.";
 "Lines per mail" = "Строк на письмо";
 "In the list: sender, subject and the mail's first lines" = "В списке: отправитель, тема и первые строки письма";
+"Renews on %@" = "Продлевается %@";
+"Ends on %@" = "Заканчивается %@";
+"Cancel by %@" = "Отменить до %@";
+"Remind Me" = "Напомнить";
+"Adds a reminder a week before, while there's time to cancel" = "Напоминает за неделю, пока ещё можно отменить";
+"A reminder a week before, while there's time to cancel" = "Напоминание за неделю, пока ещё можно отменить";
+"%@ · %@" = "%@ · %@";

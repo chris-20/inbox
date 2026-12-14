@@ -1080,3 +1080,10 @@
 "Translate from %@. macOS downloads %@ once, then it works offline." = "Übersetzen: %@. macOS lädt %@ einmal, danach geht es offline.";
 "Lines per mail" = "Zeilen pro Mail";
 "In the list: sender, subject and the mail's first lines" = "In der Liste: Absender, Betreff und die ersten Zeilen der Mail";
+"Renews on %@" = "Verlängert sich am %@";
+"Ends on %@" = "Endet am %@";
+"Cancel by %@" = "Kündbar bis %@";
+"Remind Me" = "Erinnern";
+"Adds a reminder a week before, while there's time to cancel" = "Erinnert eine Woche vorher, solange du noch kündigen kannst";
+"A reminder a week before, while there's time to cancel" = "Eine Erinnerung eine Woche vorher, solange du noch kündigen kannst";
+"%@ · %@" = "%@ · %@";

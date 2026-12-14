@@ -295,20 +295,8 @@ struct MailRow: View {
         HStack(alignment: .top, spacing: 10) {
             // Unread: a dot and bold, never colour alone.
             Circle().fill(message.seen ? Color.clear : Ink.ink).frame(width: 8, height: 8).padding(.top, 16)
-            Group {
-                if let checked {
-                    Image(systemName: checked ? "checkmark" : "").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(checked ? Color.green : Ink.chip, in: Circle())
-                        .overlay(Circle().strokeBorder(checked ? .clear : Ink.muted.opacity(0.5), lineWidth: 1.5))
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                        .accessibilityHidden(true)
-                } else {
-                    Avatar(initials: message.from.initials, email: message.from.email, mark: mark, markColor: markColor)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                }
-            }
-            .animation(.snappy(duration: 0.2), value: checked)
+            // Choosing: the account letter on the picture becomes the tick box; nothing else changes.
+            Avatar(initials: message.from.initials, email: message.from.email, mark: mark, markColor: markColor, ticked: checked)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(message.from.display).font(.system(size: 16, weight: message.seen ? .regular : .semibold)).lineLimit(1)

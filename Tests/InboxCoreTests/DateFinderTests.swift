@@ -9,6 +9,24 @@ import Testing
 
     func utc(_ s: String) -> Date { ISO8601DateFormatter().date(from: s)! }
 
+    /// The quoted history's "Am … um … UTC schrieb" is when an older mail was written, not an event.
+    @Test func quotedHistoryHasNoEvents() {
+        let reply = """
+            Danke für den Hinweis, das hilft uns.
+
+            Am 14. Dezember 2026 um 10:20:58 UTC schrieb Kundenservice:
+            > Wir melden uns am 18. Dezember 2026 um 10:00.
+            """
+        #expect(DateFinder.find(in: reply, now: now, calendar: berlin).isEmpty)
+        let outlook = "Passt.\n\nFrom: Mara\nSent: Monday, 14 December 2026 22:20\nSubject: Visit\n\nShall we meet on 18 December 2026 at 10:00?"
+        #expect(DateFinder.find(in: outlook, now: now, calendar: berlin).isEmpty)
+        let quoted = "Agreed.\n> Thursday 17 December 2026 at 15:00 works"
+        #expect(DateFinder.find(in: quoted, now: now, calendar: berlin).isEmpty)
+        // What's new above the quote still counts.
+        let fresh = "Let's meet on 17 December 2026 at 15:00.\n\nOn 14 Dec 2026, at 10:20, Jo wrote:\n> ok"
+        #expect(DateFinder.find(in: fresh, now: now, calendar: berlin).count == 1)
+    }
+
     @Test func zonesWrittenAfterTheDateWin() {
         let found = DateFinder.find(in: "Could we do the review on 17 December 2026 at 15:00 Tokyo time? Thanks", now: now, calendar: berlin)
         #expect(found.count == 1)
