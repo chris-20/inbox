@@ -127,7 +127,9 @@ final class PhoneShellUITests: XCTestCase {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
-        XCTAssertTrue(app.staticTexts["Pull for the next mail"].firstMatch.waitForExistence(timeout: 5), "no hint at the end")
+        // The mail ends where it ends: no hint until it's pulled.
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Pull for the next mail"].exists, "the hint shows before pulling")
         let window = app.windows.firstMatch
         let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
         from.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)),

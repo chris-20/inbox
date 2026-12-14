@@ -45,6 +45,16 @@ struct PhoneBar: View {
             }
         }
         .padding(.horizontal, 14).padding(.bottom, 4)
+        // What scrolls under the bar blurs away toward the bottom edge, as iOS does under its bars.
+        .background(alignment: .bottom) {
+            Rectangle().fill(.ultraThinMaterial)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.5), .init(color: .black, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(height: 120)
+                .padding(.bottom, -40)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+        }
     }
 }
 

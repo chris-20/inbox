@@ -975,14 +975,15 @@ struct MessageView: View {
                         // schema.org data first; else flights written out as text (Trip.com and the like).
                         let found = body.html.map(Reservations.find(inHTML:)) ?? []
                         let bookings = found.isEmpty ? Reservations.flights(inText: body.text) : found
-                        if let renewal = Renewals.find(in: body.text) { RenewalCard(renewal: renewal, message: m) }
+                        let renewal = Renewals.find(in: body.text)
+                        if let renewal { RenewalCard(renewal: renewal, message: m) }
                         if answerInvites, let invite = body.calendar.flatMap(Invitation.init) {
                             InvitationCard(invite: invite, message: m)
                         } else if !bookings.isEmpty {
                             // A flight, hotel stay, table…: its own card, better than loose dates.
                             ForEach(Array(bookings.enumerated()), id: \.offset) { _, r in ReservationCard(reservation: r, message: m) }
                         } else if findDates {
-                            DateChips(message: m, text: body.text, bulk: body.unsubscribe != nil)
+                            DateChips(message: m, text: body.text, bulk: body.unsubscribe != nil, except: renewal?.date)
                         }
                     }
                     if let code = store.code(for: m) {

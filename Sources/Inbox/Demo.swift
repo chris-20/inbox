@@ -75,6 +75,14 @@ extension MailStore {
              "Thanks for the call! Notes are below. Next step: a first draft by Friday.")
         mail(icloud, "Tomas Berg", "tomas@example.org", "Book recommendation", minutes: 60 * 75,
              "You have to read The Overstory. I'll lend you my copy.")
+        // A fake bank's sign-in scare, for the phishing card (made up, like everything here).
+        mail(gmail, "Lumen Bank", "security@lumen-bank-verify.example", "Unusual sign-in: confirm your account", minutes: 38, seen: false,
+             "Dear customer,\n\nWe noticed an unusual sign-in to your account. Please confirm your details within 24 hours to avoid suspension.\n\nConfirm at lumenbank.example",
+             html: "<p>Dear customer,</p><p>We noticed an unusual sign-in to your account. Please confirm your details within 24 hours to avoid suspension.</p><p><a href=\"https://lumen-bank-verify.example/confirm\">lumenbank.example</a></p>")
+        // A plan about to renew in three weeks, for the renewal card.
+        let renews = now.addingTimeInterval(21 * 86_400).formatted(Date.FormatStyle(date: .long, time: .omitted).locale(Locale(identifier: "en_GB")))
+        mail(icloud, "Streamly", "billing@streamly.example", "Your Premium plan", minutes: 60 * 22,
+             "Thanks for watching with Streamly.\n\nYour Premium plan renews on \(renews) for €9.99. You can cancel any time in your account.", auth: verified)
         return accounts
     }
 }

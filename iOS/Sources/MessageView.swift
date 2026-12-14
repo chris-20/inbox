@@ -12,6 +12,7 @@ struct MessageView: View {
     var openNext: () -> Void = {}
     /// How far past the end the page is pulled (points), and whether that's far enough.
     @State private var pull: CGFloat = 0
+    @State private var holding: Task<Void, Never>?
     private static let pullToNext: CGFloat = 70
     /// HTML mail from edge to edge, no rounded card around it. False: the card with the 20-pt margins, as before.
     static let edgeToEdge = true
@@ -169,27 +170,39 @@ struct MessageView: View {
                 if thread.count > 1 { earlier }
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
-            // Past the end: the next mail, and "release" once pulled far enough.
-            if let next {
+        }
+        // The mail ends where it ends; pulled past it, the next one shows in the space that opens,
+        // and holding there (or letting go) opens it.
+        .overlay(alignment: .bottom) {
+            if let next, pull > 6 {
                 VStack(spacing: 4) {
                     Image(systemName: pull >= Self.pullToNext ? "arrow.up.circle.fill" : "arrow.up.circle").font(.system(size: 22))
-                    Text(pull >= Self.pullToNext ? "Release for the next mail".ui : "Pull for the next mail".ui).font(.system(size: 13, weight: .semibold))
+                    Text(pull >= Self.pullToNext ? "Hold or let go for the next mail".ui : "Pull for the next mail".ui).font(.system(size: 13, weight: .semibold))
                     Text(next.subject.isEmpty ? "(no subject)".ui : next.subject).font(.system(size: 13)).lineLimit(1)
                 }
                 .foregroundStyle(Ink.muted)
-                .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 100)
-                .opacity(min(1, max(0.25, pull / Self.pullToNext)))
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { openNext() }
+                .frame(maxWidth: .infinity).padding(.horizontal, 20)
+                .padding(.bottom, min(pull, 140) / 2 + 70)
+                .opacity(min(1, pull / Self.pullToNext))
+                .allowsHitTesting(false)
             }
         }
+        .accessibilityAction(named: "Next mail".ui) { if next != nil { openNext() } }
         .onScrollGeometryChange(for: CGFloat.self) { g in
             // How far the bottom is pulled past the end (a short mail's end is the screen's).
             g.contentOffset.y + g.containerSize.height - max(g.contentSize.height, g.containerSize.height) + g.contentInsets.bottom
         } action: { _, now in pull = max(0, now) }
         .onScrollPhaseChange { old, new in
             if old == .interacting, new != .interacting, next != nil, pull >= Self.pullToNext { openNext() }
+        }
+        // Held past the line for a moment: the next mail, without letting go.
+        .onChange(of: pull >= Self.pullToNext) { _, past in
+            holding?.cancel()
+            guard past, next != nil else { return }
+            holding = Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                if !Task.isCancelled, pull >= Self.pullToNext { openNext() }
+            }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: pull >= Self.pullToNext) { _, now in now && next != nil }
         .navigationBarTitleDisplayMode(.inline)

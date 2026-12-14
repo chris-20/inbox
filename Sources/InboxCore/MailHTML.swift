@@ -35,7 +35,7 @@ public enum MailHTML {
         <style>
         :root { color-scheme: light only; }
         html { background: #fff; color: #171717; }
-        body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; word-wrap: break-word; }
+        body { margin: 0; padding: 14px 18px; font: 14px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; word-wrap: break-word; }
         img { max-width: 100%; height: auto; }
         table { max-width: 100%; }
         pre { white-space: pre-wrap; }

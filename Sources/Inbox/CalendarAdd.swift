@@ -10,10 +10,12 @@ struct DateChips: View {
     let text: String
     /// A newsletter or other mass mail: only dates with a time count there.
     var bulk = false
+    /// A renewal's day: its own card says it already.
+    var except: Date? = nil
     @State private var adding: FoundDate?
 
     var body: some View {
-        let found = DateFinder.find(in: text, bulk: bulk)
+        let found = DateFinder.find(in: text, bulk: bulk).filter { d in except.map { !Calendar.current.isDate($0, inSameDayAs: d.start) } ?? true }
         if !found.isEmpty {
             HStack(spacing: 8) {
                 Image(systemName: "calendar").foregroundStyle(Palette.muted)
