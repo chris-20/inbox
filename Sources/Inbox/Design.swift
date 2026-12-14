@@ -162,3 +162,14 @@ extension String {
     /// For text handed to a view as a String, which SwiftUI shows verbatim.
     var ui: String { Bundle.main.localizedString(forKey: self, value: nil, table: nil) }
 }
+
+/// A group of buttons in one capsule: Liquid Glass on macOS 26, the light wash before.
+struct GlassCapsule: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.padding(.horizontal, 6).padding(.vertical, 2).glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            content.padding(.horizontal, 6).padding(.vertical, 2).background(Palette.wash, in: Capsule())
+        }
+    }
+}

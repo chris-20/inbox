@@ -16,7 +16,6 @@ final class Avatars {
 
     static var useContacts: Bool { UserDefaults.standard.bool(forKey: "photosFromContacts") }
     static var useIcons: Bool { UserDefaults.standard.bool(forKey: "websiteIcons") }
-    static var onlyKnown: Bool { UserDefaults.standard.object(forKey: "iconsOnlyKnown") as? Bool ?? true }
 
     nonisolated static var iconFolder: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Inbox/Icons", isDirectory: true)
@@ -25,12 +24,12 @@ final class Avatars {
     func image(for email: String) -> NSImage? { images[email.lowercased()] }
 
     /// Looks once per address and session; the view redraws when it's found.
-    func load(_ email: String, known: @autoclosure () -> Set<String>) {
+    func load(_ email: String) {
         let key = email.lowercased()
         guard !key.isEmpty, asked.insert(key).inserted else { return }
         if Self.useContacts, CNContactStore.authorizationStatus(for: .contacts) == .authorized,
            let photo = contactPhoto(key) { images[key] = photo; return }
-        guard Self.useIcons, let site = SenderSite.of(key), !Self.onlyKnown || known().contains(site) else { return }
+        guard Self.useIcons, let site = SenderSite.of(key) else { return }
         Task {
             if let icon = await Self.siteIcon(site) { images[key] = icon }
         }
@@ -80,6 +79,6 @@ struct Avatar: View {
             }
         }
         .accessibilityHidden(true)
-        .onAppear { avatars.load(person.email, known: store.writtenToSites) }
+        .onAppear { avatars.load(person.email) }
     }
 }

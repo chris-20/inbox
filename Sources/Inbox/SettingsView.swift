@@ -889,7 +889,6 @@ struct LookPane: View {
     @AppStorage("textScale") private var textScale = 1.0
     @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
-    @AppStorage("iconsOnlyKnown") private var onlyKnown = true
     @State private var contactsNote: String?
 
     var body: some View {
@@ -901,8 +900,6 @@ struct LookPane: View {
             ToggleRow(icon: "globe", title: "Website icons",
                       detail: "Fetched once from the company's site, then kept here",
                       isOn: $websiteIcons)
-            ToggleRow(icon: "person.2", title: "Only for people you've written to",
-                      detail: "Off: any company that mails you learns when you first opened one of its mails", isOn: $onlyKnown, indent: true, disabled: !websiteIcons)
             SettingRow(icon: "trash", title: "Fetched icons", detail: "Kept in Inbox's cache") {
                 Button("Forget") {
                     try? FileManager.default.removeItem(at: Avatars.iconFolder)
@@ -921,7 +918,6 @@ struct LookPane: View {
             }
         }
         .onChange(of: websiteIcons) { Avatars.shared.reset() }
-        .onChange(of: onlyKnown) { Avatars.shared.reset() }
         SettingGroup(title: "Appearance") {
             SettingRow(icon: "circle.lefthalf.filled", title: "Appearance", detail: "The window, the cards and every message follow it", top: false) {
                 Picker("Appearance", selection: $appearance) {

@@ -60,7 +60,6 @@ extension SettingsView.Pane {
         (.look, "Sender pictures", ""),
         (.look, "From Contacts", "Photos you already have. Nothing leaves the Mac."),
         (.look, "Website icons", "A company's own icon, fetched once from its site (not for Gmail, iCloud and other mail providers' addresses), then kept here"),
-        (.look, "Only for people you've written to", "Off: any company that mails you learns when you first opened one of its mails"),
         (.look, "Fetched icons", "Kept in Inbox's cache"),
         (.look, "Appearance", ""),
         (.look, "Text size", "Every text in Inbox, mail included"),

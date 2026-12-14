@@ -1626,6 +1626,17 @@ final class MailStore {
     func setPickedSeen(_ seen: Bool) { for m in pickedMessages where m.seen != seen { toggleSeen(m) } }
     func setPickedFlag(_ on: Bool) { for m in pickedMessages where m.flagged != on { toggleFlag(m) } }
 
+    /// "" when there's no text yet; looked at again once its body comes.
+    @ObservationIgnored private var previews: [String: String] = [:]
+
+    /// The two lines of a mail's text the list shows, from its body here or in the database.
+    func preview(_ m: MessageSummary) -> String? {
+        if let p = previews[m.id], !p.isEmpty || bodies[m.id] == nil { return p.isEmpty ? nil : p }
+        let p = (bodies[m.id] ?? db.body(of: m)).map { MailPreview.text($0.text) } ?? ""
+        previews[m.id] = p
+        return p.isEmpty ? nil : p
+    }
+
     func open(_ id: String?) async {
         selectedMessage = id
         guard let id, let m = message(id) else { return }

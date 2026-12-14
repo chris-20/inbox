@@ -655,7 +655,7 @@ struct MessageList: View {
                         ForEach(store.visibleMessages) { m in
                             MessageRow(message: m, live: !store.multi && store.selectedMessage == m.id,
                                        picked: store.multi && store.picked.contains(m.id), ticking: store.selecting,
-                                       star: store.selecting ? nil : { store.toggleFlag(m) }, code: store.code(for: m),
+                                       star: store.selecting ? nil : { store.toggleFlag(m) }, preview: store.preview(m), code: store.code(for: m),
                                        // Inside one account every mail is from it: no letter needed.
                                        mark: store.selectedAccount == nil && store.accounts.count > 1 ? (store.account(m.accountID)?.provider.mark ?? "?") : "", selection: selection,
                                        account: store.selectedAccount == nil && store.accounts.count > 1 ? (store.accountLabel(m.accountID), store.accountColor(m.accountID)) : nil)
@@ -711,6 +711,8 @@ struct MessageRow: View {
     var ticking = false
     /// Stars or unstars the mail; nil while ticking.
     var star: (() -> Void)? = nil
+    /// Two lines of its text, once it's here (MailPreview).
+    var preview: String? = nil
     static let gold = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         ? NSColor(red: 0.992, green: 0.839, blue: 0.388, alpha: 1) : NSColor(red: 0.957, green: 0.706, blue: 0, alpha: 1) })
     @Environment(\.colorScheme) private var scheme
@@ -734,7 +736,8 @@ struct MessageRow: View {
             Circle()
                 .fill(message.seen ? .clear : Palette.ink)
                 .frame(width: 8, height: 8)
-                .padding(.top, 5)
+                .padding(.top, 14)
+            Avatar(person: message.from, size: 34).padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if !mark.isEmpty { Mark(text: mark) }
@@ -775,6 +778,10 @@ struct MessageRow: View {
                             .background(account.color.opacity(0.14), in: Capsule())
                             .fixedSize()
                     }
+                }
+                if let preview {
+                    Text(preview).font(size: 12).foregroundStyle(Palette.muted).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let code {
                     CodeChip(code: code, messageID: message.id).padding(.top, 3)
@@ -876,8 +883,9 @@ struct MessageView: View {
         } else if let id = store.selectedMessage, let m = store.message(id) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    HStack(spacing: 2) {
+                    HStack(spacing: 10) {
                         Spacer()
+                        HStack(spacing: 0) {
                         Door(icon: "archivebox", help: "Archive") { store.archive(m) }
                             .keyboardShortcut("a", modifiers: [.command, .control])
                         // ⌘⌫ deletes at once; the menu's Delete for Good… still asks.
@@ -908,13 +916,18 @@ struct MessageView: View {
                         .fixedSize()
                         .help("Snooze: hide it until later")
                         .accessibilityLabel("Snooze")
-                        Divider().frame(height: 16).padding(.horizontal, 6)
+                        .frame(width: Metrics.door, height: Metrics.door)
+                        }
+                        .modifier(GlassCapsule())
+                        HStack(spacing: 0) {
                         Door(icon: "arrowshape.turn.up.left", help: "Reply") { answer(m, .reply) }
                             .keyboardShortcut("r", modifiers: .command)
                         Door(icon: "arrowshape.turn.up.left.2", help: "Reply All") { answer(m, .replyAll) }
                             .keyboardShortcut("r", modifiers: [.command, .shift])
                         Door(icon: "arrowshape.turn.up.right", help: "Forward") { answer(m, .forward) }
                             .keyboardShortcut("f", modifiers: [.command, .shift])
+                        }
+                        .modifier(GlassCapsule())
                     }
                     .padding(.top, -20)
                     Text(m.subject.isEmpty ? "(no subject)" : m.subject)
@@ -995,6 +1008,7 @@ struct MessageView: View {
                                 MailHTMLBody(id: m.id, html: html)
                             } else {
                                 PlainBody(text: body.text, stripQuotes: !thread.isEmpty)
+                                    .frame(maxWidth: 680, alignment: .leading)
                             }
                         }
                         ForEach(body.attachments, id: \.self) { name in
@@ -1042,7 +1056,7 @@ struct MessageView: View {
                         ProgressView().controlSize(.small)
                     }
                 }
-                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: MailHTMLBody.edgeToEdge ? .infinity : 640, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 36)
                 .frame(maxWidth: .infinity)
@@ -1080,6 +1094,9 @@ struct Welcome: View {
 /// The sender's HTML on its own white paper, with the choice to load
 /// what it would fetch from the web.
 struct MailHTMLBody: View {
+    /// The mail across the whole reader, no white card with a margin around it (as on the iPhone).
+    /// False: the card, 16-pt margin, rounded, as before.
+    static let edgeToEdge = true
     @Environment(MailStore.self) private var store
     @AppStorage("loadRemoteImages") private var alwaysLoad = false
     let id: String
@@ -1094,8 +1111,10 @@ struct MailHTMLBody: View {
             // At most as tall as the reader: a longer mail scrolls inside (see HTMLView).
             HTMLView(html: html, allowRemote: allowed, height: $height)
                 .frame(height: readerHeight > 0 ? min(height, max(200, readerHeight - 40)) : height)
-                .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(Self.edgeToEdge ? 0 : 16)
+                .background(.white, in: RoundedRectangle(cornerRadius: Self.edgeToEdge ? 0 : 10, style: .continuous))
+                // Out over the reader's 24-pt margins.
+                .padding(.horizontal, Self.edgeToEdge ? -24 : 0)
         }
         .id(id)
     }
