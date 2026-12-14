@@ -1113,3 +1113,12 @@
 "Images loaded. 1 tracker kept out." = "Изображения загружены. 1 трекер заблокирован.";
 "Images loaded. %lld trackers kept out." = "Изображения загружены. Заблокировано трекеров: %lld.";
 "Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then." = "Загрузить изображения. Они выключены, чтобы отправитель не видел, что вы открыли письмо. Пиксели слежения не загружаются и тогда.";
+"Signed in with %@" = "Вход через %@";
+"Sign in with %@" = "Войти через %@";
+"The app password wasn't accepted. Make a new one and paste it here." = "Пароль приложения не принят. Создайте новый и вставьте его сюда.";
+"Microsoft signed you in, but this account has no mailbox Inbox can reach. Sign in with the account that has the mailbox, or try again in a minute." = "Microsoft выполнил вход, но у этой учётной записи нет почтового ящика, доступного Inbox. Войдите с учётной записью, которой принадлежит ящик, или повторите попытку через минуту.";
+"This sign-in has run out or was withdrawn. Sign in again to go on." = "Срок действия входа истёк, или он был отозван. Войдите снова, чтобы продолжить.";
+"Sign in again" = "Войти снова";
+"That was a different address. Sign in again with this account's address." = "Это был другой адрес. Войдите снова с адресом этой учётной записи.";
+"The server didn't answer in time." = "Сервер не ответил вовремя.";
+"The server closed the connection." = "Сервер закрыл соединение.";
