@@ -72,8 +72,20 @@ nav .links a:hover { color: var(--ink); }
 .shot { margin: 64px auto 0; max-width: 1180px; }
 .shot img { border-radius: 14px; box-shadow: var(--shadow); }
 
+video.clip { display: block; width: 100%; height: auto; background: #111; }
+.shot video { border-radius: 14px; box-shadow: var(--shadow); }
+/* The reader cut out of the full window: the same cut as the stills (x 492, y 84, 1508 x 580 of 2000 x 1250). */
+.crop { align-self: end; margin-top: 44px; overflow: hidden; aspect-ratio: 1508 / 580; border-top-left-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line), -20px 0 60px rgba(0,0,0,.25); }
+.crop video { width: 132.63%; margin-left: -32.63%; margin-top: -5.57%; max-width: none; }
+.phones video, .phones img { width: 100%; border-radius: 34px; box-shadow: var(--shadow); border: 6px solid #1d1d1f; aspect-ratio: 497 / 1080; object-fit: cover; }
+/* Sections arrive softly as they come into view. */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
 /* Sections */
-section { margin-top: 150px; }
+section.wrap { margin-top: 150px; }
 .kicker { font-size: 15px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 h2 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 740; }
 .sub { font-size: clamp(18px, 2vw, 21px); color: var(--muted); max-width: 600px; margin-top: 14px; }
@@ -115,10 +127,11 @@ footer p { margin: 6px 0; max-width: 760px; }
   .three { grid-template-columns: 1fr; }
   .tile { grid-template-columns: 1fr; min-height: 0; }
   .tile .text { padding: 28px 28px 0; }
-  .tile img { margin: 24px 0 0 28px; }
+  .tile img, .crop { margin: 24px 0 0 28px; }
+  .phones video { border-radius: 24px; border-width: 4px; }
   .phones { grid-template-columns: repeat(2, 1fr); }
   .build { grid-template-columns: 1fr; padding: 28px; }
-  section { margin-top: 100px; }
+  section.wrap { margin-top: 100px; }
 }
 @media (max-width: 560px) {
   nav .links a:not(.gh) { display: none; }
@@ -154,19 +167,20 @@ footer p { margin: 6px 0; max-width: 760px; }
       <a class="button secondary" href="https://github.com/smallfry132/inbox">Source code</a>
     </div>
   </div>
-  <div class="shot wrap"><img src="/img/shots/mac-code.jpg" width="2000" height="1250" alt="Inbox on the Mac: the inbox with sender logos, and a sign-in code ready to copy"></div>
+  <div class="shot wrap reveal"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/mac-code.jpg" width="1728" height="1080"
+    aria-label="Inbox on the Mac: a sign-in code opened and copied"><source src="/img/clips/mac-code.mp4" type="video/mp4"></video></div>
 
   <section id="mac" class="wrap">
     <div class="kicker">On the Mac</div>
     <h2>Small things that save you every day.</h2>
-    <div class="tiles">
+    <div class="tiles reveal">
       <div class="tile">
         <div class="text"><h3>Scams, called out.</h3><p>It names where a mail really comes from.</p></div>
-        <img src="/img/shots/crop-scam.jpg" width="1508" height="580" alt="A warning: this mail may not be from who it says" loading="lazy">
+        <div class="crop"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/mac-scam.jpg" aria-label="A warning: this mail may not be from who it says"><source src="/img/clips/mac-scam.mp4" type="video/mp4"></video></div>
       </div>
       <div class="tile">
         <div class="text"><h3>Before a plan renews.</h3><p>A reminder a week ahead, while you can still cancel.</p></div>
-        <img src="/img/shots/crop-renew.jpg" width="1508" height="580" alt="Renews on Jan 4, with Remind Me" loading="lazy">
+        <div class="crop"><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/mac-renew.jpg" aria-label="Renews on Jan 4: Remind Me adds a reminder"><source src="/img/clips/mac-renew.mp4" type="video/mp4"></video></div>
       </div>
       <div class="tile">
         <div class="text"><h3>No trackers.</h3><p>Images from the web stay off until you say so.</p></div>
@@ -179,10 +193,10 @@ footer p { margin: 6px 0; max-width: 760px; }
     <div class="kicker">On the iPhone</div>
     <h2>The same inbox, in your pocket.</h2>
     <p class="sub">Codes, scam checks, translation and your calendar, on the phone you carry.</p>
-    <div class="phones">
-      <figure><img src="/img/shots/iphone-list.jpg" width="800" height="1739" alt="The inbox on iPhone" loading="lazy"><figcaption><b>Your inbox.</b> Every account.</figcaption></figure>
-      <figure><img src="/img/shots/iphone-code.jpg" width="800" height="1739" alt="A sign-in code on iPhone" loading="lazy"><figcaption><b>Codes.</b> One tap to copy.</figcaption></figure>
-      <figure><img src="/img/shots/iphone-renew.jpg" width="800" height="1739" alt="A renewal reminder on iPhone" loading="lazy"><figcaption><b>Renewals.</b> Never miss one.</figcaption></figure>
+    <div class="phones reveal">
+      <figure><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/iphone-list.jpg" width="497" height="1080" aria-label="A sign-in code opened and copied on iPhone"><source src="/img/clips/iphone-code.mp4" type="video/mp4"></video><figcaption><b>Codes.</b> One tap to copy.</figcaption></figure>
+      <figure><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/iphone-list.jpg" width="497" height="1080" aria-label="Holding a mail shows its preview"><source src="/img/clips/iphone-peek.mp4" type="video/mp4"></video><figcaption><b>Hold.</b> A preview, no opening.</figcaption></figure>
+      <figure><video class="clip" autoplay muted loop playsinline preload="metadata" poster="/img/shots/iphone-list.jpg" width="497" height="1080" aria-label="Pulling past a mail's end opens the next"><source src="/img/clips/iphone-next.mp4" type="video/mp4"></video><figcaption><b>Pull.</b> On to the next mail.</figcaption></figure>
       <figure><img src="/img/shots/iphone-calendar.jpg" width="800" height="1739" alt="The calendar with clocks for other cities" loading="lazy"><figcaption><b>Calendar.</b> With your cities' clocks.</figcaption></figure>
     </div>
   </section>
@@ -190,7 +204,7 @@ footer p { margin: 6px 0; max-width: 760px; }
   <section id="privacy" class="wrap">
     <div class="kicker">Privacy</div>
     <h2>There's no Inbox server.</h2>
-    <div class="three">
+    <div class="three reveal">
       <div><div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></div>
         <h3>Straight to your mail.</h3><p>Your Mac and iPhone talk to your provider. Nothing in between.</p></div>
       <div><div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 5.2A9 9 0 0 1 12 5c5 0 8.5 4 9.5 7a12 12 0 0 1-2.4 3.3M6.3 6.6C4.4 8 3.1 9.9 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.3-1"/></svg></div>
@@ -216,6 +230,26 @@ open build/Inbox.app</code></pre>
   <p>Gmail, iCloud, Outlook, Yahoo and Apple's product names are trademarks of their owners. Inbox names them only to say which accounts it works with and isn't affiliated with them.</p>
 </footer>
 
+<script>
+// Clips play while on screen, sections fade in; Reduce Motion keeps the stills.
+(function () {
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clips = document.querySelectorAll("video.clip");
+  clips.forEach(function (v) { v.removeAttribute("autoplay"); v.pause(); });
+  var seen = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (still) return;
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+    });
+  }, { threshold: 0.35 });
+  clips.forEach(function (v) { seen.observe(v); });
+  var shown = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); shown.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(function (el) { shown.observe(el); });
+})();
+</script>
 <script>
 // Light or dark, overriding the system; back to following the system when it matches again.
 (function () {
