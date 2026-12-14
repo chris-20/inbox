@@ -30,4 +30,23 @@ import Testing
         }
         print("CORPUS: \(shown) codes shown in \(db.messages().count) mails")
     }
+
+    /// Counts only: how many images the tracker filter would take out of the kept HTML mails, and how
+    /// many mails would lose every picture (where it might take too much).
+    @Test func countTrackersInACopyOfRealMail() throws {
+        guard let path = ProcessInfo.processInfo.environment["INBOX_CORPUS"], !path.hasSuffix(".json") else { return }
+        let db = try MailDB(path: path)
+        let img = try NSRegularExpression(pattern: #"(?is)<img\b[^>]*>"#)
+        var mails = 0, images = 0, removed = 0, emptied = 0, withTrackers = 0
+        for m in db.messages() {
+            guard let html = db.body(of: m)?.html else { continue }
+            let n = img.numberOfMatches(in: html, range: NSRange(location: 0, length: (html as NSString).length))
+            guard n > 0 else { continue }
+            let r = Trackers.remove(from: html).removed
+            mails += 1; images += n; removed += r
+            if r > 0 { withTrackers += 1 }
+            if r == n, n > 1 { emptied += 1 }
+        }
+        print("TRACKERS: \(mails) HTML mails with images, \(images) images, \(removed) taken out; \(withTrackers) mails had trackers; \(emptied) mails would lose every picture (more than one)")
+    }
 }

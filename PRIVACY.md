@@ -18,7 +18,7 @@ Settings › Your data shows where these are, exports all mail as .mbox, and era
 
 Those two are all it does by default.
 - **Only when you choose to:**
-  - Images from the web in a mail (off by default; per mail or for all in Settings › Privacy).
+  - Images from the web in a mail (off by default; per mail or for all in Settings › Privacy). Even when they're on, tracking pixels (1×1 and hidden images, known open-tracking services) aren't loaded, and a mail can't make Inbox look up a server ahead of time (DNS prefetch).
   - Website icons for senders, fetched from the sender's own site (off by default; Settings › Look).
   - One-click unsubscribe: a request to the address the sender's mail names, when you click Unsubscribe.
   - Links you open go to your browser, with known tracking parameters removed (Settings › Links & apps).

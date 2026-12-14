@@ -1110,3 +1110,6 @@
 "This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Diese Mail wurde nach dem Signieren verändert, oder ihre Signatur ist beschädigt. Trau ihrem Inhalt nicht.";
 "Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Mit S/MIME verschlüsselt. Öffne sie in Inbox auf deinem Mac, mit deinem Zertifikat.";
 "Signed with S/MIME. Inbox on the Mac checks the signature." = "Mit S/MIME signiert. Inbox auf dem Mac prüft die Signatur.";
+"Images loaded. 1 tracker kept out." = "Bilder geladen. 1 Tracker blieb draußen.";
+"Images loaded. %lld trackers kept out." = "Bilder geladen. %lld Tracker blieben draußen.";
+"Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then." = "Bilder laden. Sie sind aus, damit der Absender nicht sieht, dass du die Mail geöffnet hast. Tracking-Pixel bleiben auch dann draußen.";

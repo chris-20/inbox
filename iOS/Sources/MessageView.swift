@@ -107,7 +107,11 @@ struct MessageView: View {
                     Spacer(minLength: 0)
                     // The mail's own actions together on the right: Load images, then Translate.
                     if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
-                        Button { remoteHere = true } label: { Image(systemName: "photo") }
+                        Button {
+                            remoteHere = true
+                            let kept = Trackers.remove(from: shown).removed
+                            if kept > 0 { store.notice = String(format: kept == 1 ? "Images loaded. 1 tracker kept out.".ui : "Images loaded. %lld trackers kept out.".ui, kept) }
+                        } label: { Image(systemName: "photo") }
                             .modifier(IconChip())
                             .accessibilityLabel("Load images".ui)
                             .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
@@ -496,7 +500,12 @@ struct MailWeb: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
             if action.navigationType == .other, action.request.url?.scheme == "about" { return .allow }
-            if action.navigationType == .linkActivated, let url = action.request.url { await UIApplication.shared.open(url) }
+            if action.navigationType == .linkActivated, let url = action.request.url {
+                // Off with utm_, fbclid and the like, as on the Mac (Settings there: Clean links).
+                let clean = UserDefaults.standard.object(forKey: "cleanLinks") as? Bool ?? true
+                let web = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+                await UIApplication.shared.open(clean && web ? LinkCleaner.clean(url) : url)
+            }
             return .cancel
         }
 

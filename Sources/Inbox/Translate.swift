@@ -75,12 +75,16 @@ struct TranslateControls: View {
         let remote = html.map { !alwaysLoad && !store.remoteAllowed.contains(id) && MailHTML.hasRemoteContent($0) } ?? false
         HStack(spacing: 8) {
             if remote {
-                Button { store.remoteAllowed.insert(id) } label: {
+                Button {
+                    store.remoteAllowed.insert(id)
+                    let kept = html.map { Trackers.remove(from: $0).removed } ?? 0
+                    if kept > 0 { store.notice = String(format: kept == 1 ? "Images loaded. 1 tracker kept out.".ui : "Images loaded. %lld trackers kept out.".ui, kept) }
+                } label: {
                     Image(systemName: "photo").font(size: 13).frame(width: 30, height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .background(Palette.wash, in: Capsule())
-                .help("Load images. They're off, so the sender can't see that you opened this.".ui)
+                .help("Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then.".ui)
                 .accessibilityLabel("Load images")
             }
             if #available(macOS 15.0, *), offer, let language { translateButton(language) }

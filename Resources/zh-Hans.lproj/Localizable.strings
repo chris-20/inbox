@@ -1110,3 +1110,6 @@
 "This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "此邮件在签名后被改动，或签名已损坏。不要相信其内容。";
 "Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "已用 S/MIME 加密。请在 Mac 上的 Inbox 中用你的证书打开。";
 "Signed with S/MIME. Inbox on the Mac checks the signature." = "已用 S/MIME 签名。Mac 上的 Inbox 会检查签名。";
+"Images loaded. 1 tracker kept out." = "图片已加载。已拦截 1 个追踪器。";
+"Images loaded. %lld trackers kept out." = "图片已加载。已拦截 %lld 个追踪器。";
+"Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then." = "加载图片。图片默认关闭，发件人无法得知你已打开此邮件。即使加载，追踪像素仍会被拦截。";

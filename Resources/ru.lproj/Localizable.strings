@@ -1110,3 +1110,6 @@
 "This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Письмо изменено после подписи, или подпись повреждена. Не доверяйте его содержимому.";
 "Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Зашифровано S/MIME. Откройте его в Inbox на Mac с вашим сертификатом.";
 "Signed with S/MIME. Inbox on the Mac checks the signature." = "Подписано S/MIME. Inbox на Mac проверяет подпись.";
+"Images loaded. 1 tracker kept out." = "Изображения загружены. 1 трекер заблокирован.";
+"Images loaded. %lld trackers kept out." = "Изображения загружены. Заблокировано трекеров: %lld.";
+"Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then." = "Загрузить изображения. Они выключены, чтобы отправитель не видел, что вы открыли письмо. Пиксели слежения не загружаются и тогда.";

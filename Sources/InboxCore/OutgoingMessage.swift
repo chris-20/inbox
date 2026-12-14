@@ -79,7 +79,6 @@ public struct OutgoingMessage: Codable, Equatable, Sendable {
         if let inReplyTo { h.append("In-Reply-To: \(Self.clean(inReplyTo))") }
         if !references.isEmpty { h.append("References: \(references.map(Self.clean).joined(separator: " "))") }
         h.append("MIME-Version: 1.0")
-        h.append("User-Agent: Inbox")
         let text = "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n\(Self.base64(body))\r\n"
         var content = text
         if let calendarReply {

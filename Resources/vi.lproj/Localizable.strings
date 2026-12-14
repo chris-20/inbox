@@ -1110,3 +1110,6 @@
 "This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Thư đã bị thay đổi sau khi ký hoặc chữ ký bị hỏng. Đừng tin nội dung của nó.";
 "Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Được mã hóa S/MIME. Mở trong Inbox trên Mac của bạn, với chứng chỉ của bạn.";
 "Signed with S/MIME. Inbox on the Mac checks the signature." = "Được ký bằng S/MIME. Inbox trên Mac kiểm tra chữ ký.";
+"Images loaded. 1 tracker kept out." = "Đã tải ảnh. Đã chặn 1 trình theo dõi.";
+"Images loaded. %lld trackers kept out." = "Đã tải ảnh. Đã chặn %lld trình theo dõi.";
+"Load images. They're off, so the sender can't see that you opened this. Tracking pixels stay out even then." = "Tải ảnh. Ảnh đang tắt để người gửi không biết bạn đã mở thư. Pixel theo dõi vẫn bị chặn.";

@@ -11,8 +11,11 @@ public enum MailHTML {
         insecure.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html), withTemplate: "$1https://")
     }
 
+    /// With images allowed, the ones that only report the open (1×1 pixels, tracking hosts) still stay out;
+    /// and nothing may make the web view look up a host ahead of time.
     public static func document(_ html: String, allowRemote: Bool) -> String {
-        let html = allowRemote ? secured(html) : html
+        var html = Trackers.withoutPrefetch(html)
+        if allowRemote { html = secured(Trackers.remove(from: html).html) }
         let web = allowRemote ? " https: http:" : ""
         let policy = [
             "default-src 'none'",
@@ -30,6 +33,8 @@ public enum MailHTML {
         return """
         <!doctype html><meta charset="utf-8">
         <meta http-equiv="Content-Security-Policy" content="\(policy)">
+        <meta http-equiv="x-dns-prefetch-control" content="off">
+        <meta name="referrer" content="no-referrer">
         <meta name="viewport" content="width=device-width">
         <meta name="color-scheme" content="light only">
         <style>
