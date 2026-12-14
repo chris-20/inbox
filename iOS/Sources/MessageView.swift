@@ -69,12 +69,6 @@ struct MessageView: View {
                 let shown = body.flatMap { b in (showingTranslation ? translated : nil).flatMap { b.html != nil ? $0 : nil } ?? b.html }
                 // One row: Verified on the left; Translate and Load images as icons on the right.
                 HStack(spacing: 8) {
-                    if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
-                        Button { remoteHere = true } label: { Image(systemName: "photo") }
-                            .modifier(IconChip())
-                            .accessibilityLabel("Load images".ui)
-                            .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
-                    }
                     if let auth = body?.auth {
                         if auth.verdict == .verified, signs.isEmpty {
                             Label("Verified".ui, systemImage: "checkmark.shield")
@@ -93,6 +87,13 @@ struct MessageView: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    // The mail's own actions together on the right: Load images, then Translate.
+                    if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
+                        Button { remoteHere = true } label: { Image(systemName: "photo") }
+                            .modifier(IconChip())
+                            .accessibilityLabel("Load images".ui)
+                            .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
+                    }
                     if let body {
                         TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
                     }

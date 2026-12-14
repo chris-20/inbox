@@ -33,8 +33,11 @@ struct TranslateBar: View {
 
     var body: some View {
         let language = MailLanguage.detect(text)
+        // Automatic: only for mail not in your languages. A language you picked keeps the button, so the
+        // arrow can switch back even on mail already in it (translating is greyed out then).
+        let already = !target.isEmpty && MailLanguage.same(language ?? "", target)
         if let language, !ProcessInfo.processInfo.arguments.contains("-demo"),
-           target.isEmpty ? MailLanguage.isForeign(language) : !MailLanguage.same(language, target) {
+           target.isEmpty ? MailLanguage.isForeign(language) : true {
             let name = Locale.current.localizedString(forLanguageCode: language) ?? language
             VStack(alignment: .leading, spacing: 6) {
                 // A small capsule: the icon translates (or shows the original again), the arrow picks the language.
@@ -44,7 +47,8 @@ struct TranslateBar: View {
                         else { Image(systemName: "translate").symbolVariant(showing ? .fill : .none) }
                     }
                     .frame(width: 34, height: 34).contentShape(Rectangle())
-                    .disabled(working)
+                    .disabled(working || (already && !showing))
+                    .opacity(already && !showing ? 0.35 : 1)
                     .accessibilityLabel(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name))
                     Menu {
                         Picker("Translate into".ui, selection: $target) {
