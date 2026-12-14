@@ -19,6 +19,9 @@ import Testing
         #expect(!MailLanguage.isForeign("zh-Hans", preferred: ["zh-Hans-CN"]))
         #expect(MailLanguage.paragraphs("A\r\n\r\nB\n\nC") == ["A", "B", "C"])
         #expect(MailLanguage.same("zh", "zh-Hans"))
+        // A newsletter's invisible padding isn't Slovak.
+        let padded = "Hello, lets review how you did last week. We spotted cashback you could have earned. " + String(repeating: "&#847;&zwnj; ", count: 200)
+        #expect(MailLanguage.detect(padded) == "en")
         #expect(!MailLanguage.same("en", "vi"))
     }
 }

@@ -44,12 +44,18 @@ final class PhoneStore {
         if !db.outbox().isEmpty { startSending() }
     }
 
+    /// Only unread mail: what was unread when it was turned on, and what comes; a mail read
+    /// meanwhile stays until it's turned off, as in Mail.
+    var unreadOnly = false { didSet { unreadKept = unreadOnly ? Set(messages.filter { !$0.seen }.map(\.id)) : [] } }
+    @ObservationIgnored private var unreadKept: Set<String> = []
+
     var visible: [MessageSummary] {
         let words = query.trimmingCharacters(in: .whitespaces)
         let found = words.isEmpty || demo ? nil : Set(db.search(words))
         return messages.filter { m in
             m.mailbox == "INBOX" && (selectedAccount == nil || m.accountID == selectedAccount) && snoozed[m.id] == nil
                 && verdict(m) == .yes
+                && (!unreadOnly || !m.seen || unreadKept.contains(m.id))
                 && (words.isEmpty || found?.contains(m.id) == true
                     || m.subject.localizedCaseInsensitiveContains(words) || m.from.display.localizedCaseInsensitiveContains(words))
         }
@@ -385,6 +391,11 @@ final class PhoneStore {
     var inboxUnread: [MessageSummary] {
         messages.filter { $0.mailbox == "INBOX" && !$0.seen && snoozed[$0.id] == nil && verdict($0) == .yes }
             .sorted { $0.date > $1.date }
+    }
+
+    /// A mail's HTML if it's been fetched already; nothing is fetched for this.
+    func cachedHTML(_ m: MessageSummary) -> String? {
+        (bodies[m.id] ?? (demo ? nil : db.body(of: m)))?.html
     }
 
     /// A mail's text if it's been fetched already; nothing is fetched for this.

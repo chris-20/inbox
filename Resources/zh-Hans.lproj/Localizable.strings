@@ -1065,3 +1065,6 @@
 "%lld mails" = "%lld 封邮件";
 "Shows all mail from this sender" = "显示此发件人的所有邮件";
 "Add to Contacts" = "添加到通讯录";
+"Unread Only" = "仅未读";
+"No unread mail." = "没有未读邮件。";
+"Translate from %@" = "从%@翻译";

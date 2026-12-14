@@ -1065,3 +1065,6 @@
 "%lld mails" = "Писем: %lld";
 "Shows all mail from this sender" = "Показывает все письма этого отправителя";
 "Add to Contacts" = "Добавить в контакты";
+"Unread Only" = "Только непрочитанные";
+"No unread mail." = "Нет непрочитанных писем.";
+"Translate from %@" = "Перевести с языка: %@";

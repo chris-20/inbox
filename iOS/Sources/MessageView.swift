@@ -97,20 +97,18 @@ struct MessageView: View {
                 if let body = store.bodies[message.id] {
                     // Mailing lists: leave in one tap, the way the mail itself says how.
                     if let how = body.unsubscribe, !how.isEmpty { unsubscribeRow }
-                    TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
-                    if let html = (showingTranslation ? translated : nil).flatMap({ body.html != nil ? $0 : nil }) ?? body.html {
-                        if !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(html) {
-                            HStack(spacing: 10) {
-                                Image(systemName: "eye.slash").foregroundStyle(Ink.muted)
-                                Text("Images from the web are off, so the sender can't see that you opened this.".ui)
-                                    .font(.system(size: 13)).foregroundStyle(Ink.muted)
-                                Spacer(minLength: 4)
-                                Button("Load images".ui) { remoteHere = true }
-                                    .font(.system(size: 13, weight: .semibold)).buttonStyle(.borderless)
-                            }
-                            .padding(12)
-                            .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    let shown = (showingTranslation ? translated : nil).flatMap({ body.html != nil ? $0 : nil }) ?? body.html
+                    // Translate and Load images: two small buttons side by side, not two cards.
+                    HStack(alignment: .top, spacing: 8) {
+                        TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
+                        if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
+                            Button { remoteHere = true } label: { Label("Load images".ui, systemImage: "photo") }
+                                .modifier(ChipButton())
+                                .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
                         }
+                        Spacer(minLength: 0)
+                    }
+                    if let html = shown {
                         MailWeb(html: html, allowRemote: remoteAlways || remoteHere, height: $webHeight)
                             .frame(height: webHeight)
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -424,5 +422,15 @@ struct MailWeb: UIViewRepresentable {
                 if let h = (value as? NSNumber).map({ CGFloat(truncating: $0) }), h > 0 { self?.height = h }
             }
         }
+    }
+}
+
+/// A small capsule button above a mail: Translate, Load images.
+struct ChipButton: ViewModifier {
+    func body(content: Content) -> some View {
+        content.font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.ink)
+            .padding(.horizontal, 12).frame(height: 34)
+            .background(Ink.chip, in: Capsule())
+            .buttonStyle(.plain)
     }
 }

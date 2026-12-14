@@ -270,6 +270,14 @@ struct LiveIMAPTests {
         #expect(MailHTML.document("x", allowRemote: true).contains("img-src data: cid: https: http:"))
     }
 
+    /// Plain http and "//" images load over https once allowed; links and blocked mail stay as written.
+    @Test func allowedImagesGoOverHTTPS() {
+        let html = #"<img src="http://cdn.example/logo.png"><img src='//cdn.example/plane.png'><td style="background:url(//x.example/b.png)"><a href="http://shop.example">"#
+        #expect(MailHTML.secured(html) == #"<img src="https://cdn.example/logo.png"><img src='https://cdn.example/plane.png'><td style="background:url(https://x.example/b.png)"><a href="http://shop.example">"#)
+        #expect(MailHTML.document(html, allowRemote: false).contains(#"src="http://cdn.example/logo.png""#))
+        #expect(MailHTML.hasRemoteContent(#"<img src="//cdn.example/a.png">"#))
+    }
+
     @Test func findsRemoteContent() {
         #expect(MailHTML.hasRemoteContent(#"<img src="https://t.example/p.gif">"#))
         #expect(MailHTML.hasRemoteContent(#"<td style="background:url('http://x/y.png')">"#))

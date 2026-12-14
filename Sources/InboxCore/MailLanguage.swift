@@ -6,7 +6,8 @@ import NaturalLanguage
 public enum MailLanguage {
     /// "de", "ru", "vi", "zh-Hans"… or nil when the text is too short or mixed to tell.
     public static func detect(_ text: String) -> String? {
-        let sample = String(text.prefix(2000))
+        // Without the invisible padding newsletters carry: "&#847;&zwnj;" read as Slovak.
+        let sample = String(MailPreview.clean(String(text.prefix(6000))).prefix(2000))
         guard sample.split(whereSeparator: \.isWhitespace).count >= 4 || sample.count >= 12 else { return nil }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(sample)

@@ -80,6 +80,20 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// The filter shows only unread mail; off again, everything's back.
+    func testUnreadOnly() {
+        let unread = app.staticTexts["Studio visit on Thursday"].firstMatch
+        let read = app.staticTexts["Ihre Fahrkarte: Hamburg → Berlin"].firstMatch
+        XCTAssertTrue(unread.waitForExistence(timeout: 5) && read.exists)
+        let filter = app.buttons["Unread Only"].firstMatch
+        XCTAssertTrue(filter.exists, "no filter button")
+        filter.tap()
+        XCTAssertTrue(read.waitForNonExistence(timeout: 3), "a read mail is still shown")
+        XCTAssertTrue(unread.exists, "an unread mail is gone")
+        filter.tap()
+        XCTAssertTrue(read.waitForExistence(timeout: 3), "the read mail didn't come back")
+    }
+
     /// Tapping the sender in a mail lists all their mail.
     func testSenderShowsAllTheirMail() {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch

@@ -37,26 +37,25 @@ struct TranslateBar: View {
            target.isEmpty ? MailLanguage.isForeign(language) : !MailLanguage.same(language, target) {
             let name = Locale.current.localizedString(forLanguageCode: language) ?? language
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 10) {
-                    Image(systemName: "translate").foregroundStyle(Ink.muted)
-                    Text(showing ? String(format: "Translated from %@ on this iPhone.".ui, name) : String(format: "This mail is in %@.".ui, name))
-                        .font(.system(size: 13)).foregroundStyle(Ink.muted)
-                    Spacer(minLength: 6)
+                // One small button: "Translate from Slovak", the target language beside it, Show Original after.
+                HStack(spacing: 6) {
                     if working { ProgressView().controlSize(.small) }
-                    else if showing { Button("Show Original".ui) { showing = false }.font(.system(size: 13, weight: .semibold)) }
-                    else {
+                    Button { if showing { showing = false } else { start() } } label: {
+                        Label(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name), systemImage: "translate")
+                    }
+                    .disabled(working)
+                    if !showing, !working {
                         Menu {
                             Picker("Translate into".ui, selection: $target) {
                                 ForEach(Self.choices, id: \.self) { Text(Self.name($0)).tag($0) }
                             }
-                        } label: { Image(systemName: "chevron.down.circle").foregroundStyle(Ink.muted) }
-                        Button("Translate".ui) { start() }.font(.system(size: 13, weight: .semibold))
+                        } label: { Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Ink.muted) }
+                        .accessibilityLabel("Translate into".ui)
                     }
                 }
+                .modifier(ChipButton())
                 if let failed { Text(failed).font(.system(size: 12.5)).foregroundStyle(.red) }
             }
-            .padding(12)
-            .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .modifier(TranslateTask(source: language, target: target, pieces: pieces, request: request) { result in
                 working = false
                 switch result {

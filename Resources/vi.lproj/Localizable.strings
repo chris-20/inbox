@@ -1065,3 +1065,6 @@
 "%lld mails" = "%lld thư";
 "Shows all mail from this sender" = "Hiện mọi thư từ người gửi này";
 "Add to Contacts" = "Thêm vào Danh bạ";
+"Unread Only" = "Chỉ thư chưa đọc";
+"No unread mail." = "Không có thư chưa đọc.";
+"Translate from %@" = "Dịch từ %@";

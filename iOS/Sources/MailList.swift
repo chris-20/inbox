@@ -68,7 +68,8 @@ struct MailList: View {
                 .contextMenu {
                     if !selecting { menu(m) }
                 } preview: {
-                    MailPeek(message: m, text: store.cachedText(m).map { MailPreview.clean($0) } ?? store.preview(m) ?? "")
+                    MailPeek(message: m, text: store.cachedText(m).map { MailPreview.clean($0) } ?? store.preview(m) ?? "",
+                             html: store.cachedHTML(m), allowRemote: UserDefaults.standard.bool(forKey: "loadRemoteImages"))
                 }
                 // i12 · Settings › Swipe actions: a long swipe does the first at once, a short one shows both.
                 .swipeActions(edge: .trailing, allowsFullSwipe: left != .none) {
@@ -85,7 +86,7 @@ struct MailList: View {
                 }
             }
             if store.visible.isEmpty {
-                Text(store.refreshing ? "Checking for mail…".ui : store.query.isEmpty ? "No mail.".ui : "Nothing found.".ui)
+                Text(store.refreshing ? "Checking for mail…".ui : !store.query.isEmpty ? "Nothing found.".ui : store.unreadOnly ? "No unread mail.".ui : "No mail.".ui)
                     .foregroundStyle(Ink.muted).frame(maxWidth: .infinity).padding(.top, 40).listRowSeparator(.hidden)
             }
         }
@@ -140,6 +141,12 @@ struct MailList: View {
             }
         } else {
             ToolbarItem(placement: .topBarLeading) { MenuButton() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { withAnimation(.snappy) { store.unreadOnly.toggle() } } label: {
+                    Label("Unread Only".ui, systemImage: store.unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                }
+                .accessibilityValue(store.unreadOnly ? "On".ui : "Off".ui)
+            }
             // As in Mail: Select at the top right starts choosing (holding a mail does too).
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Select".ui) { withAnimation(.snappy) { store.selecting = true; picked = [] } }
@@ -157,6 +164,12 @@ struct MailList: View {
     }
 
     @ToolbarContentBuilder private var padToolbar: some ToolbarContent {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { withAnimation(.snappy) { store.unreadOnly.toggle() } } label: {
+                    Label("Unread Only".ui, systemImage: store.unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                }
+                .accessibilityValue(store.unreadOnly ? "On".ui : "Off".ui)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingSettings = true } label: { Label("Settings".ui, systemImage: "gearshape") }
             }
@@ -382,6 +395,9 @@ struct RemovalToast: View {
 struct MailPeek: View {
     let message: MessageSummary
     let text: String
+    /// The mail as designed, when it has HTML: shown as the reader shows it, web images only if allowed.
+    var html: String? = nil
+    var allowRemote = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -394,12 +410,17 @@ struct MailPeek: View {
             }
             Text(message.subject.isEmpty ? "(no subject)".ui : message.subject)
                 .font(.system(size: 18, weight: .bold)).fixedSize(horizontal: false, vertical: true)
-            Text(text)
-                .font(.system(size: 15)).foregroundStyle(Ink.body).lineLimit(14)
-            Spacer(minLength: 0)
+            if let html {
+                MailWeb(html: html, allowRemote: allowRemote, height: .constant(0))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else {
+                Text(text)
+                    .font(.system(size: 15)).foregroundStyle(Ink.body).lineLimit(14)
+                Spacer(minLength: 0)
+            }
         }
         .padding(20)
-        .frame(width: 360, height: 440, alignment: .topLeading)
+        .frame(width: 360, height: html == nil ? 440 : 560, alignment: .topLeading)
         .background(Ink.ground)
     }
 }

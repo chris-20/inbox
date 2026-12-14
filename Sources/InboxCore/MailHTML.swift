@@ -4,7 +4,15 @@ import Foundation
 /// forbids scripts, frames, forms and, unless allowed, anything fetched from
 /// the web: no tracking pixels, no "opened at 09:41 in Berlin" for the sender.
 public enum MailHTML {
+    /// Images allowed: "http://" and "//" ones (no base address here, iOS blocks plain http) go over https.
+    private static let insecure = try! NSRegularExpression(pattern: #"(?i)((?:src|background)\s*=\s*["']?\s*|url\(\s*["']?\s*)(?:http:)?//"#)
+
+    public static func secured(_ html: String) -> String {
+        insecure.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html), withTemplate: "$1https://")
+    }
+
     public static func document(_ html: String, allowRemote: Bool) -> String {
+        let html = allowRemote ? secured(html) : html
         let web = allowRemote ? " https: http:" : ""
         let policy = [
             "default-src 'none'",
@@ -37,7 +45,7 @@ public enum MailHTML {
     }
 
     private static let remote = try! NSRegularExpression(
-        pattern: #"(?i)(src|background)\s*=\s*["']?\s*https?://|url\(\s*["']?\s*https?://"#)
+        pattern: #"(?i)(src|background)\s*=\s*["']?\s*(https?:)?//|url\(\s*["']?\s*(https?:)?//"#)
 
     /// Whether the mail would load anything from the web if allowed.
     public static func hasRemoteContent(_ html: String) -> Bool {
