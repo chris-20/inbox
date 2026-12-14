@@ -64,15 +64,33 @@ final class PhoneShellUITests: XCTestCase {
     }
 
     /// Holding a mail starts choosing; Done ends it, and a tap opens mail again.
-    func testHoldingAMailStartsChoosing() {
+    /// Holding a mail previews it with a menu; Select there starts choosing.
+    func testHoldingAMailPreviewsAndSelects() {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.press(forDuration: 0.8)
-        XCTAssertTrue(app.navigationBars["1 selected"].waitForExistence(timeout: 3), "holding didn't start choosing")
+        let select = app.buttons["Select"].firstMatch
+        XCTAssertTrue(select.waitForExistence(timeout: 3), "holding showed no menu")
+        XCTAssertTrue(app.buttons["Move to Trash"].exists && app.buttons["Reply"].exists)
+        select.tap()
+        XCTAssertTrue(app.navigationBars["1 selected"].waitForExistence(timeout: 3), "Select didn't start choosing")
         XCTAssertTrue(app.buttons["Archive"].exists && app.buttons["Delete"].exists)
         app.buttons["Done"].firstMatch.tap()
         row.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// Tapping the sender in a mail lists all their mail.
+    func testSenderShowsAllTheirMail() {
+        let row = app.staticTexts["Studio visit on Thursday"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let sender = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch
+        XCTAssertTrue(sender.waitForExistence(timeout: 5), "the sender isn't a button")
+        sender.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label ENDSWITH %@", "mail")).firstMatch.waitForExistence(timeout: 3)
+                      || app.staticTexts.containing(NSPredicate(format: "label ENDSWITH %@", "mails")).firstMatch.exists, "no count of their mail")
+        XCTAssertTrue(app.staticTexts["Studio visit on Thursday"].firstMatch.exists, "their mail isn't listed")
     }
 
     /// Time zones are found by country too.

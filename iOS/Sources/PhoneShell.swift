@@ -216,19 +216,6 @@ struct SideMenu: View {
     private func close() { withAnimation(.snappy) { store.menuOpen = false } }
 }
 
-/// A long press as UIKit's lists see it: the row's tap still opens the mail, a hold starts choosing.
-struct HoldGesture: UIGestureRecognizerRepresentable {
-    var action: () -> Void
-    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
-        let g = UILongPressGestureRecognizer()
-        g.minimumPressDuration = 0.45
-        return g
-    }
-    func handleUIGestureRecognizerAction(_ g: UILongPressGestureRecognizer, context: Context) {
-        if g.state == .began { action() }
-    }
-}
-
 /// A tap anywhere but a text field puts the keyboard away (the search in the bar, mostly).
 @MainActor
 final class KeyboardDismisser: NSObject, UIGestureRecognizerDelegate {

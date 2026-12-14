@@ -1061,3 +1061,6 @@
 "A new sender's first mail waits until you decide." = "Первое письмо нового отправителя ждёт вашего решения.";
 "Icons come from the company's own website. Gravatar gets a hash of each sender's address." = "Значки берутся с сайта самой компании. Gravatar получает хеш адреса каждого отправителя.";
 "Starred" = "Со звездой";
+"1 mail" = "1 письмо";
+"%lld mails" = "Писем: %lld";
+"Shows all mail from this sender" = "Показывает все письма этого отправителя";

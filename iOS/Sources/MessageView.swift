@@ -41,10 +41,12 @@ struct MessageView: View {
                     Text(String(format: "%lld messages · %@".ui, thread.count, people))
                         .font(.system(size: 13)).foregroundStyle(Ink.muted)
                 }
+                // The sender: a tap shows all their mail, as in Gmail.
+                NavigationLink { SenderMailView(sender: message.from) } label: {
                 HStack(spacing: 10) {
                     Avatar(initials: message.from.initials, email: message.from.email)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(message.from.display).font(.system(size: 15, weight: .semibold))
+                        Text(message.from.display).font(.system(size: 15, weight: .semibold)).foregroundStyle(Ink.ink)
                         // Hide My Email: the real sender iCloud vouched for; replies still go through the relay.
                         let relayed = store.bodies[message.id]?.auth?.relayedFrom
                         Text([relayed ?? message.from.email, relayed != nil ? "via Hide My Email".ui : "",
@@ -52,7 +54,13 @@ struct MessageView: View {
                               MailRow.time(message.date)].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.system(size: 13)).foregroundStyle(Ink.muted).lineLimit(2)
                     }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted)
                 }
+                .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows all mail from this sender".ui)
                 // A pass only says which domain sent it: with signs of a fake, no green badge at all.
                 let signs = store.phishing(message)
                 if let auth = store.bodies[message.id]?.auth {

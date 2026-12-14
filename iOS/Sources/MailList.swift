@@ -62,12 +62,12 @@ struct MailList: View {
                     }
                 }
                 .listRowSeparatorTint(Ink.hairline)
-                // Hold a mail to start choosing (iPhone). A UIKit long press: a SwiftUI one on the
-                // row swallows the tap that opens the mail.
-                .gesture(HoldGesture {
-                    guard selection == nil, !selecting else { return }
-                    withAnimation(.snappy) { store.selecting = true; picked = [m.id] }
-                })
+                // Hold a mail: a preview of it and what to do, as in Mail. Not while choosing.
+                .contextMenu {
+                    if !selecting { menu(m) }
+                } preview: {
+                    MailPeek(message: m, text: store.cachedText(m) ?? store.preview(m) ?? "")
+                }
                 // i12 · Settings › Swipe actions: a long swipe does the first at once, a short one shows both.
                 .swipeActions(edge: .trailing, allowsFullSwipe: left != .none) {
                     if !selecting {
@@ -166,6 +166,25 @@ struct MailList: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { store.newMail() } label: { Label("New Message".ui, systemImage: "square.and.pencil") }
             }
+    }
+
+    /// The held mail's menu: the everyday actions, Select to choose more, Trash last and red.
+    @ViewBuilder private func menu(_ m: MessageSummary) -> some View {
+        Button { store.reply(m, all: false) } label: { Label("Reply".ui, systemImage: "arrowshape.turn.up.left") }
+        Button { store.archive(m) } label: { Label("Archive".ui, systemImage: "archivebox") }
+        Button { store.toggleFlagged(m) } label: {
+            Label(m.flagged ? "Remove star".ui : "Star".ui, systemImage: m.flagged ? "star.slash" : "star")
+        }
+        Button { store.toggleSeen(m) } label: {
+            Label(m.seen ? "Mark as Unread".ui : "Mark as Read".ui, systemImage: m.seen ? "envelope.badge" : "envelope.open")
+        }
+        if selection == nil {
+            Button { withAnimation(.snappy) { store.selecting = true; picked = [m.id] } } label: {
+                Label("Select".ui, systemImage: "checkmark.circle")
+            }
+        }
+        Divider()
+        Button(role: .destructive) { store.delete(m) } label: { Label("Move to Trash".ui, systemImage: "trash") }
     }
 
     /// One swipe button. Delete is red, always.
@@ -353,5 +372,68 @@ struct RemovalToast: View {
             .id(r.id)
             .accessibilityElement(children: .combine)
         }
+    }
+}
+
+/// A held mail, read without opening it: who, what, when, and its text as far as it's here.
+/// Everything is handed in: the preview is drawn outside the app's environment.
+struct MailPeek: View {
+    let message: MessageSummary
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Avatar(initials: message.from.initials, email: message.from.email)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(message.from.display).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    Text(MailRow.time(message.date)).font(.system(size: 13)).foregroundStyle(Ink.muted)
+                }
+            }
+            Text(message.subject.isEmpty ? "(no subject)".ui : message.subject)
+                .font(.system(size: 18, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+            Text(text)
+                .font(.system(size: 15)).foregroundStyle(Ink.body).lineLimit(14)
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .frame(width: 360, height: 440, alignment: .topLeading)
+        .background(Ink.ground)
+    }
+}
+
+/// Everything from one address, newest first, as Gmail shows a sender's mail: what Inbox has
+/// of it on this iPhone, from every account and folder.
+struct SenderMailView: View {
+    @Environment(PhoneStore.self) private var store
+    let sender: Address
+
+    var body: some View {
+        let address = sender.email.lowercased()
+        let mail = store.messages.filter { $0.from.email.lowercased() == address }.sorted { $0.date > $1.date }
+        List {
+            Section {
+                HStack(spacing: 12) {
+                    Avatar(initials: sender.initials, email: sender.email, size: 52)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(sender.display).font(.system(size: 19, weight: .bold))
+                        Text(sender.email).font(.system(size: 13)).foregroundStyle(Ink.muted).textSelection(.enabled)
+                        Text(mail.count == 1 ? "1 mail".ui : String(format: "%lld mails".ui, mail.count))
+                            .font(.system(size: 13)).foregroundStyle(Ink.muted)
+                    }
+                }
+                .listRowSeparator(.hidden)
+            }
+            ForEach(mail) { m in
+                NavigationLink { MessageView(message: m) } label: {
+                    MailRow(message: m, mark: nil, code: store.code(for: m), preview: store.preview(m), copy: { store.copy($0) })
+                }
+                .navigationLinkIndicatorVisibility(.hidden)
+                .listRowSeparatorTint(Ink.hairline)
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(sender.display)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

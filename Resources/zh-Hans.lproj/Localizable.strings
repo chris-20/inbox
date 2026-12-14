@@ -1061,3 +1061,6 @@
 "A new sender's first mail waits until you decide." = "新发件人的第一封邮件会等你决定。";
 "Icons come from the company's own website. Gravatar gets a hash of each sender's address." = "图标来自公司自己的网站。Gravatar 会收到每位发件人地址的哈希值。";
 "Starred" = "已加星标";
+"1 mail" = "1 封邮件";
+"%lld mails" = "%lld 封邮件";
+"Shows all mail from this sender" = "显示此发件人的所有邮件";
