@@ -37,23 +37,20 @@ struct TranslateBar: View {
            target.isEmpty ? MailLanguage.isForeign(language) : !MailLanguage.same(language, target) {
             let name = Locale.current.localizedString(forLanguageCode: language) ?? language
             VStack(alignment: .leading, spacing: 6) {
-                // One small button: "Translate from Slovak", the target language beside it, Show Original after.
-                HStack(spacing: 6) {
+                // One round icon: a tap translates (or shows the original again), holding picks the language.
+                Menu {
+                    Picker("Translate into".ui, selection: $target) {
+                        ForEach(Self.choices, id: \.self) { Text(Self.name($0)).tag($0) }
+                    }
+                } label: {
                     if working { ProgressView().controlSize(.small) }
-                    Button { if showing { showing = false } else { start() } } label: {
-                        Label(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name), systemImage: "translate")
-                    }
-                    .disabled(working)
-                    if !showing, !working {
-                        Menu {
-                            Picker("Translate into".ui, selection: $target) {
-                                ForEach(Self.choices, id: \.self) { Text(Self.name($0)).tag($0) }
-                            }
-                        } label: { Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Ink.muted) }
-                        .accessibilityLabel("Translate into".ui)
-                    }
+                    else { Image(systemName: "translate").symbolVariant(showing ? .fill : .none) }
+                } primaryAction: {
+                    if showing { showing = false } else { start() }
                 }
-                .modifier(ChipButton())
+                .modifier(IconChip())
+                .disabled(working)
+                .accessibilityLabel(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name))
                 if let failed { Text(failed).font(.system(size: 12.5)).foregroundStyle(.red) }
             }
             .modifier(TranslateTask(source: language, target: target, pieces: pieces, request: request) { result in

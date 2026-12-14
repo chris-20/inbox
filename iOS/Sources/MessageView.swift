@@ -63,25 +63,40 @@ struct MessageView: View {
                 .accessibilityHint("Shows all mail from this sender".ui)
                 // A pass only says which domain sent it: with signs of a fake, no green badge at all.
                 let signs = store.phishing(message)
-                if let auth = store.bodies[message.id]?.auth {
-                    if auth.verdict == .verified, signs.isEmpty {
-                        Label(String(format: "Verified · %@".ui, Leaks.site(auth.relayedFrom ?? message.from.email)), systemImage: "checkmark.shield")
-                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.safe)
-                            .padding(.horizontal, 12).frame(height: 28)
-                            .background(Ink.chip, in: Capsule())
-                    } else if auth.verdict == .suspicious {
-                        Button { notVerified.toggle() } label: {
-                            Label("Sender not verified".ui, systemImage: "exclamationmark.shield")
-                                .font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.muted)
-                                .padding(.horizontal, 12).frame(height: 28)
+                let body = store.bodies[message.id]
+                let shown = body.flatMap { b in (showingTranslation ? translated : nil).flatMap { b.html != nil ? $0 : nil } ?? b.html }
+                // One row: Verified on the left; Translate and Load images as icons on the right.
+                HStack(spacing: 8) {
+                    if let auth = body?.auth {
+                        if auth.verdict == .verified, signs.isEmpty {
+                            Label("Verified".ui, systemImage: "checkmark.shield")
+                                .font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.safe)
+                                .padding(.horizontal, 12).frame(height: 34)
                                 .background(Ink.chip, in: Capsule())
-                                .padding(.vertical, 8).contentShape(Rectangle()).padding(.vertical, -8)
-                        }
-                        .buttonStyle(.plain)
-                        if notVerified {
-                            Text(auth.reasons.joined(separator: " ")).font(.system(size: 13)).foregroundStyle(Ink.muted)
+                                .accessibilityLabel(String(format: "Verified · %@".ui, Leaks.site(auth.relayedFrom ?? message.from.email)))
+                        } else if auth.verdict == .suspicious {
+                            Button { notVerified.toggle() } label: {
+                                Label("Sender not verified".ui, systemImage: "exclamationmark.shield")
+                                    .font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.muted)
+                                    .padding(.horizontal, 12).frame(height: 34)
+                                    .background(Ink.chip, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
+                    Spacer(minLength: 0)
+                    if let body {
+                        TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
+                    }
+                    if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
+                        Button { remoteHere = true } label: { Image(systemName: "photo") }
+                            .modifier(IconChip())
+                            .accessibilityLabel("Load images".ui)
+                            .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
+                    }
+                }
+                if notVerified, let auth = body?.auth, auth.verdict == .suspicious {
+                    Text(auth.reasons.joined(separator: " ")).font(.system(size: 13)).foregroundStyle(Ink.muted)
                 }
                 if !signs.isEmpty { phishingCard(signs) }
                 if let code = store.code(for: message) { codeCard(code) }
@@ -97,17 +112,6 @@ struct MessageView: View {
                 if let body = store.bodies[message.id] {
                     // Mailing lists: leave in one tap, the way the mail itself says how.
                     if let how = body.unsubscribe, !how.isEmpty { unsubscribeRow }
-                    let shown = (showingTranslation ? translated : nil).flatMap({ body.html != nil ? $0 : nil }) ?? body.html
-                    // Translate and Load images: two small buttons side by side, not two cards.
-                    HStack(alignment: .top, spacing: 8) {
-                        TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
-                        if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
-                            Button { remoteHere = true } label: { Label("Load images".ui, systemImage: "photo") }
-                                .modifier(ChipButton())
-                                .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
-                        }
-                        Spacer(minLength: 0)
-                    }
                     if let html = shown {
                         MailWeb(html: html, allowRemote: remoteAlways || remoteHere, height: $webHeight)
                             .frame(height: webHeight)
@@ -425,12 +429,13 @@ struct MailWeb: UIViewRepresentable {
     }
 }
 
-/// A small capsule button above a mail: Translate, Load images.
-struct ChipButton: ViewModifier {
+/// A round icon button above a mail, centred in its circle: Translate, Load images.
+struct IconChip: ViewModifier {
     func body(content: Content) -> some View {
-        content.font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.ink)
-            .padding(.horizontal, 12).frame(height: 34)
-            .background(Ink.chip, in: Capsule())
+        content.font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.ink)
+            .frame(width: 34, height: 34)
+            .background(Ink.chip, in: Circle())
+            .contentShape(Circle())
             .buttonStyle(.plain)
     }
 }
