@@ -1087,3 +1087,7 @@
 "Adds a reminder a week before, while there's time to cancel" = "Nhắc trước một tuần, khi vẫn còn kịp hủy";
 "A reminder a week before, while there's time to cancel" = "Lời nhắc trước một tuần, khi vẫn còn kịp hủy";
 "%@ · %@" = "%@ · %@";
+
+/* Quick event entry */
+"Location" = "Địa điểm";
+"Title, or “Lunch with Anna Fri 1pm at Café”" = "Tiêu đề, hoặc “Ăn trưa với Anna thứ Sáu 1pm at Café”";

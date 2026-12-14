@@ -22,6 +22,9 @@ struct AddEventSheet: View {
     @State private var end = Date()
     @State private var allDay = false
     @State private var calendarID: String?
+    @State private var location = ""
+    /// What the title line was read as, for a new event typed as a sentence.
+    @State private var quick: QuickEvent?
     @State private var alert = UserDefaults.standard.object(forKey: "eventAlert") as? Bool ?? true
     @State private var error: String?
 
@@ -30,7 +33,12 @@ struct AddEventSheet: View {
             ScrollView {
                 VStack(spacing: 12) {
                     card {
-                        TextField("Title".ui, text: $title, axis: .vertical).font(.system(size: 17, weight: .semibold))
+                        TextField(proposal.title.isEmpty ? "Title, or “Lunch with Anna Fri 1pm at Café”".ui : "Title".ui, text: $title, axis: .vertical)
+                            .font(.system(size: 17, weight: .semibold))
+                            .onChange(of: title) { _, typed in if proposal.title.isEmpty { read(typed) } }
+                        if let quick, quick.understood {
+                            QuickLine(quick: quick).frame(maxWidth: .infinity, alignment: .leading)
+                        }
                         Divider().overlay(Ink.hairline)
                         Toggle("All day".ui, isOn: $allDay.animation()).tint(.green)
                         DatePicker("Starts".ui, selection: $start, displayedComponents: allDay ? .date : [.date, .hourAndMinute])
@@ -62,6 +70,8 @@ struct AddEventSheet: View {
                             Divider().overlay(Ink.hairline)
                         }
                         Toggle("Alert 15 minutes before".ui, isOn: $alert).tint(.green)
+                        Divider().overlay(Ink.hairline)
+                        TextField("Location".ui, text: $location)
                     }
                     if let error { Text(error).font(.footnote).foregroundStyle(.red) }
                 }
@@ -87,6 +97,14 @@ struct AddEventSheet: View {
         .presentationDetents([.large])
     }
 
+    /// A new event typed as a sentence: the day, time and place it names fill the fields as you type.
+    private func read(_ typed: String) {
+        let q = QuickEntry.parse(typed)
+        quick = q
+        if let s = q.start { start = s; end = q.end ?? s.addingTimeInterval(3600); allDay = q.allDay }
+        if let l = q.location { location = l }
+    }
+
     /// The written zone, then your other zones; never your own twice.
     private var zoneRows: [TimeZone] {
         var out: [TimeZone] = []
@@ -101,8 +119,9 @@ struct AddEventSheet: View {
         if !calendar.allowed { await calendar.ask() }
         guard calendar.allowed else { error = "Inbox needs access to Calendar to add this. You can allow it in Settings › Apps › Inbox.".ui; return }
         do {
-            try calendar.add(title: title, start: start, end: allDay ? start : end, allDay: allDay, zone: proposal.zone,
-                             calendar: calendarID, alert: alert, from: proposal.sender)
+            let name = quick.map { $0.understood && !$0.title.isEmpty ? $0.title : title } ?? title
+            try calendar.add(title: name, start: start, end: allDay ? start : end, allDay: allDay, zone: proposal.zone,
+                             calendar: calendarID, alert: alert, from: proposal.sender, location: location.isEmpty ? nil : location)
             dismiss()
         } catch {
             self.error = error.localizedDescription
@@ -163,5 +182,26 @@ struct CodesTab: View {
             .navigationTitle("Codes".ui)
             .toolbar { if bar { ToolbarItem(placement: .topBarLeading) { MenuButton() } } }
         }
+    }
+}
+
+/// What a typed sentence was read as: "Lunch with Anna · Fri 18 Dec, 13:00–14:00 · Café".
+struct QuickLine: View {
+    let quick: QuickEvent
+    var body: some View {
+        Label(text, systemImage: "wand.and.sparkles.inverse")
+            .labelStyle(.titleAndIcon)
+            .font(.system(size: 13)).foregroundStyle(Ink.muted)
+            .accessibilityLabel(Text(text))
+    }
+    private var text: String {
+        var parts = [quick.title.isEmpty ? "Untitled".ui : quick.title]
+        if let s = quick.start {
+            parts.append(quick.allDay ? s.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                : s.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+                  + (quick.end.map { "–" + $0.formatted(date: .omitted, time: .shortened) } ?? ""))
+        }
+        if let l = quick.location { parts.append(l) }
+        return parts.joined(separator: " · ")
     }
 }

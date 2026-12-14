@@ -21,6 +21,8 @@ struct EventEditor: View {
     @State private var loadedRepeat = Repeat.never
     @State private var askSpan: Action?
     @State private var error: String?
+    /// What the title was read as, for a new event typed as a sentence.
+    @State private var quick: QuickEvent?
 
     enum Repeat: String, CaseIterable { case never = "Never", daily = "Every day", weekly = "Every week", monthly = "Every month", yearly = "Every year" }
     enum Action { case save, delete }
@@ -33,7 +35,11 @@ struct EventEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(event == nil ? "New Event" : "Edit Event").font(size: 18, weight: .semibold)
-            TextField("Title", text: $title).textFieldStyle(.roundedBorder)
+            TextField(event == nil ? "Title, or “Lunch with Anna Fri 1pm at Café”" : "Title", text: $title).textFieldStyle(.roundedBorder)
+                .onChange(of: title) { _, typed in if event == nil { read(typed) } }
+            if let quick, quick.understood {
+                Label(quickText(quick), systemImage: "text.badge.checkmark").font(size: 12).foregroundStyle(Palette.muted)
+            }
             Form {
                 Toggle("All day", isOn: $allDay)
                 DatePicker("Starts", selection: $start, displayedComponents: allDay ? [.date] : [.date, .hourAndMinute])
@@ -107,6 +113,25 @@ struct EventEditor: View {
         }
     }
 
+    /// A new event typed as a sentence: the day, time and place it names fill the fields as you type.
+    private func read(_ typed: String) {
+        let q = QuickEntry.parse(typed)
+        quick = q
+        if let s = q.start { start = s; end = q.end ?? s.addingTimeInterval(3600); allDay = q.allDay }
+        if let l = q.location { location = l }
+    }
+
+    private func quickText(_ q: QuickEvent) -> String {
+        var parts = [q.title.isEmpty ? "Untitled" : q.title]
+        if let s = q.start {
+            parts.append(q.allDay ? s.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                : s.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+                  + (q.end.map { "–" + $0.formatted(date: .omitted, time: .shortened) } ?? ""))
+        }
+        if let l = q.location { parts.append(l) }
+        return parts.joined(separator: " · ")
+    }
+
     private func run(_ action: Action) {
         if event?.hasRecurrenceRules == true { askSpan = action } else { perform(action, span: .thisEvent) }
     }
@@ -119,7 +144,7 @@ struct EventEditor: View {
                 return
             }
             let e = event ?? EKEvent(eventStore: store)
-            e.title = title
+            e.title = quick.map { $0.understood && !$0.title.isEmpty ? $0.title : title } ?? title
             e.isAllDay = allDay
             e.startDate = start
             e.endDate = allDay ? max(end, start) : end

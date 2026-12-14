@@ -204,6 +204,21 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Select"].firstMatch.waitForExistence(timeout: 3), "the switch didn't go back to Mail")
     }
 
+    /// A new event typed as a sentence: the day, time and place are read out of the title as you type.
+    func testQuickEventSentence() {
+        app.buttons["Calendar"].firstMatch.tap()
+        let add = app.buttons["New Event"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        let title = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", "Title, or")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+        title.tap()
+        title.typeText("Lunch with Anna tomorrow 1pm at Café Bloom")
+        let line = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Lunch with Anna ·", "Café Bloom")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 3), "the sentence wasn't read into a day, time and place")
+        XCTAssertEqual(app.textFields["Location"].firstMatch.value as? String, "Café Bloom")
+    }
+
     /// Calendar search finds events by title.
     func testCalendarSearch() {
         app.buttons["Calendar"].firstMatch.tap()

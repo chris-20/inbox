@@ -1087,3 +1087,7 @@
 "Adds a reminder a week before, while there's time to cancel" = "提前一周提醒，趁还来得及取消";
 "A reminder a week before, while there's time to cancel" = "提前一周提醒，趁还来得及取消";
 "%@ · %@" = "%@ · %@";
+
+/* Quick event entry */
+"Location" = "地点";
+"Title, or “Lunch with Anna Fri 1pm at Café”" = "标题，或“Lunch with Anna Fri 1pm at Café”";

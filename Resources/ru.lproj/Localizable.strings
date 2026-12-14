@@ -1087,3 +1087,7 @@
 "Adds a reminder a week before, while there's time to cancel" = "Напоминает за неделю, пока ещё можно отменить";
 "A reminder a week before, while there's time to cancel" = "Напоминание за неделю, пока ещё можно отменить";
 "%@ · %@" = "%@ · %@";
+
+/* Quick event entry */
+"Location" = "Место";
+"Title, or “Lunch with Anna Fri 1pm at Café”" = "Название или «Обед с Анной пт 13:00 в кафе»";

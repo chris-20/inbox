@@ -1087,3 +1087,7 @@
 "Adds a reminder a week before, while there's time to cancel" = "Erinnert eine Woche vorher, solange du noch kündigen kannst";
 "A reminder a week before, while there's time to cancel" = "Eine Erinnerung eine Woche vorher, solange du noch kündigen kannst";
 "%@ · %@" = "%@ · %@";
+
+/* Quick event entry */
+"Location" = "Ort";
+"Title, or “Lunch with Anna Fri 1pm at Café”" = "Titel, oder „Mittagessen mit Anna Fr 13 Uhr im Café“";
