@@ -63,6 +63,7 @@ extension SettingsView.Pane {
         (.look, "Fetched icons", "Kept in Inbox's cache"),
         (.look, "Appearance", ""),
         (.look, "Text size", "Every text in Inbox, mail included"),
+        (.look, "Lines per mail", "In the list: sender, subject and the mail's first lines"),
         (.privacy, "Opening mail", ""),
         (.privacy, "Load images from the web in every mail", "Off: senders can't see when, where or whether you opened their mail. You can still load them for one message."),
         (.privacy, "Scripts, forms and frames in mail", "Always blocked; mail is shown, never run"),
