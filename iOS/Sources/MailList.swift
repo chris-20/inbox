@@ -142,11 +142,21 @@ struct MailList: View {
         } else {
             ToolbarItem(placement: .topBarLeading) { MenuButton() }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { withAnimation(.snappy) { store.unreadOnly.toggle() } } label: {
-                    Label("Unread Only".ui, systemImage: store.unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                // Its own round button; filled green while only unread mail shows.
+                if store.unreadOnly {
+                    Button { withAnimation(.snappy) { store.unreadOnly = false } } label: {
+                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
+                    }
+                    .buttonStyle(.glassProminent).tint(.green)
+                    .accessibilityValue("On".ui)
+                } else {
+                    Button { withAnimation(.snappy) { store.unreadOnly = true } } label: {
+                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
+                    }
+                    .accessibilityValue("Off".ui)
                 }
-                .accessibilityValue(store.unreadOnly ? "On".ui : "Off".ui)
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             // As in Mail: Select at the top right starts choosing (holding a mail does too).
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Select".ui) { withAnimation(.snappy) { store.selecting = true; picked = [] } }
@@ -165,11 +175,21 @@ struct MailList: View {
 
     @ToolbarContentBuilder private var padToolbar: some ToolbarContent {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { withAnimation(.snappy) { store.unreadOnly.toggle() } } label: {
-                    Label("Unread Only".ui, systemImage: store.unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                // Its own round button; filled green while only unread mail shows.
+                if store.unreadOnly {
+                    Button { withAnimation(.snappy) { store.unreadOnly = false } } label: {
+                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
+                    }
+                    .buttonStyle(.glassProminent).tint(.green)
+                    .accessibilityValue("On".ui)
+                } else {
+                    Button { withAnimation(.snappy) { store.unreadOnly = true } } label: {
+                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
+                    }
+                    .accessibilityValue("Off".ui)
                 }
-                .accessibilityValue(store.unreadOnly ? "On".ui : "Off".ui)
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingSettings = true } label: { Label("Settings".ui, systemImage: "gearshape") }
             }
