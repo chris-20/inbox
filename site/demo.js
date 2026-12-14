@@ -12,6 +12,9 @@
     trash: '<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+    photo: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/>',
+    renew: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>',
+    star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
     reply: '<path d="M10 6 4 12l6 6M4 12h10a6 6 0 0 1 6 6"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
     shield: '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -59,6 +62,9 @@
     { id: "paper", acct: "i", name: "Paperline", email: "sign@paperline.example", subject: "Your lease is ready to sign", min: 1300, verified: "paperline.example",
       files: ["lease-agreement.pdf"], sign: true,
       body: ["Your lease for Harbour Street 12 is ready. Please sign and send it back by Friday."] },
+    { id: "stream", acct: "i", name: "Streamly", email: "billing@streamly.example", subject: "Your Premium plan", min: 1400, verified: "streamly.example",
+      renews: "4 Jan 2027",
+      body: ["Thanks for watching with Streamly.", "Your Premium plan renews on 4 January 2027 for €9.99. You can cancel any time in your account."] },
     { id: "kenji", acct: "i", name: "Kenji Watanabe", email: "kenji@watanabe-design.example", subject: "Design review · Wed 17 Dec, 15:00 Tokyo", min: 1560,
       body: ["Hi Alex, can we do the review on Wednesday 17 December at 15:00 Tokyo time? I'll send an invite."] },
     { id: "ember", acct: "G", name: "Ember Coffee", email: "hello@embercoffee.example", subject: "Your order has shipped", min: 1800,
@@ -85,6 +91,9 @@
   };
   const initials = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
   const label = { G: "Gmail", i: "iCloud" };
+  // The list's two lines of text: the mail's first words, as the app's MailPreview.
+  const preview = (m) => m.letter ? "Archive what's done, snooze what isn't due, and let the rest wait."
+    : (m.body || []).filter((p) => p !== m.code).join(" ").replace(/\n/g, " ");
   const find = (id) => mails.find((m) => m.id === id);
   const shown = () => mails.filter((m) => !m.gone && (!m.late || state.arrived) && (state.acct === "all" || m.acct === state.acct));
 
@@ -146,11 +155,14 @@
     rows.innerHTML = list.map((m) => `
       <div class="row${m.unread ? " unread" : ""}${state.sel === m.id ? " sel" : ""}${m.id === enterId ? " new" : ""}" role="button" tabindex="0" data-id="${m.id}">
         <i class="dot"></i>
-        <div class="who"><span class="acct" aria-hidden="true">${m.acct}</span><span>${m.name}</span></div>
-        <time>${when(m.min)}</time>
-        <div class="subj">${m.flag ? '<span class="flag">⚑</span>' : ""}${m.subject}</div>
-        <span class="badge ${m.acct}">${label[m.acct]}</span>
-        ${m.code ? `<span class="codechip${state.copied ? " copied" : ""}">${m.code}<button data-copy>${state.copied ? "Copied" : "Copy"}</button></span>` : ""}
+        <span class="pic" aria-hidden="true">${initials(m.name)}<b class="mk ${m.acct}">${m.acct}</b></span>
+        <div class="txt">
+          <div class="who"><span>${m.name}</span></div>
+          <div class="subj">${m.subject}</div>
+          ${preview(m) ? `<div class="pv">${preview(m)}</div>` : ""}
+          ${m.code ? `<span class="codechip${state.copied ? " copied" : ""}">${m.code}<button data-copy>${state.copied ? "Copied" : "Copy"}</button></span>` : ""}
+        </div>
+        <div class="side"><time>${when(m.min)}</time>${m.flag ? `<span class="star" aria-label="Starred">${svg("star")}</span>` : ""}</div>
       </div>`).join("");
     const unread = list.filter((m) => m.unread).length;
     $("[data-unread]").textContent = unread ? `${unread} unread` : "All read";
@@ -169,12 +181,10 @@
     const added = state.added.has(m.id);
     if (m.date) extra += `<div class="card datecard${added ? " added" : ""}">${svg("cal")}A date in this mail<button data-date>${added ? "✓ In your calendar" : m.date}</button></div>`;
     const tr = state.translated[m.id];
-    if (m.lang) extra += `<div class="card tbar"><span class="tglyph" aria-hidden="true">文A</span><span>${tr ? `Translated from ${m.lang} on this Mac.` : `This mail is in ${m.lang}.`}</span>
-      <em>Into English</em><button data-translate>${tr ? "Show Original" : "Translate"}</button></div>`;
+    if (m.renews) extra += `<div class="card datecard${added ? " added" : ""}">${svg("renew")}Renews on ${m.renews}<button data-date>${added ? "✓ Reminder set" : "Remind me"}</button></div>`;
     if (m.sign) extra += `<div class="card datecard">${svg("clip")}lease-agreement.pdf<button data-signhint>Sign and Reply</button></div>`;
     let body = ((tr ? m.english : m.body) || []).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
     if (m.letter) {
-      if (!state.images) extra += `<div class="card imgbar">${svg("eye")}<span>Images from the web are off, so the sender can't see that you opened this.</span><button data-images>Load images</button></div>`;
       body = `<div class="letter"><div class="hero-img${state.images ? " loaded" : ""}">${state.images ? "" : "Blocked: image from fieldnotes.example"}</div>
         <h4>Five small habits for a calmer inbox</h4><p>Archive what's done, snooze what isn't due, and let the rest wait for the time you set aside for it.</p>
         <ol><li>Check mail at set times.</li><li>Archive, don't delete.</li><li>Leave one list a week.</li><li>Keep replies short.</li><li>Notifications for people only.</li></ol></div>`;
@@ -183,17 +193,26 @@
     reader.innerHTML = `
       <div class="tools">
         <button class="back" data-back aria-label="Back">${svg("back")}</button>
-        <button data-archive aria-label="Archive" title="Archive">${svg("archive")}</button>
-        <button data-archive="trash" aria-label="Delete" title="Delete">${svg("trash")}</button>
-        <button aria-label="Flag" title="Flag">${svg("flag")}</button><span class="sep"></span>
-        <button aria-label="Reply" title="Reply">${svg("reply")}</button>
+        <span class="cap">
+          <button data-archive aria-label="Archive" title="Archive">${svg("archive")}</button>
+          <button data-archive="trash" aria-label="Delete" title="Delete">${svg("trash")}</button>
+          <button aria-label="Flag" title="Flag">${svg("flag")}</button>
+          <button aria-label="Star" title="Star">${svg("star")}</button>
+        </span>
+        <span class="cap"><button aria-label="Reply" title="Reply">${svg("reply")}</button></span>
       </div>
       <div class="page${state.fresh === false ? "" : " enter"}">
         <h3>${m.subject}</h3>
         <div class="from"><div class="avatar">${initials(m.name)}</div>
           <div><b>${m.name}</b><small>${m.email} · ${when(m.min)}</small><small>To alex.rivera@${m.acct === "G" ? "gmail.com" : "icloud.com"}</small></div>
-          ${m.verified ? `<span class="verified">${svg("shield")}Verified · ${m.verified}</span>` : ""}
-        </div>${extra}${body}${files}
+          <div class="badges">
+            ${m.verified ? `<span class="verified" title="Your provider checked it really comes from ${m.verified}">${svg("shield")}Verified</span>` : ""}
+            ${(m.letter && !state.images) || m.lang ? `<div class="acts">
+              ${m.letter && !state.images ? `<button class="chip" data-images title="Load images. They're off, so the sender can't see that you opened this." aria-label="Load images">${svg("photo")}</button>` : ""}
+              ${m.lang ? `<button class="chip tr${tr ? " on" : ""}" data-translate title="${tr ? "Show Original" : `Translate from ${m.lang}`}" aria-label="${tr ? "Show Original" : `Translate from ${m.lang}`}">文A<i>⌄</i></button>` : ""}
+            </div>` : ""}
+          </div>
+        </div>${tr ? `<p class="trnote">Translated from ${m.lang} on this Mac.</p>` : ""}${extra}${body}${files}
       </div>`;
     root.classList.add("reading");
   }
@@ -303,7 +322,10 @@
       say("Copied. The clipboard forgets it in 90 seconds.", 3000);
     },
     images() { state.images = true; renderReader(); },
-    date() { const m = find(state.sel); state.added.add(state.sel); renderReader(); say(`Added to your calendar: ${m.dateLabel || "Studio visit, 10:00"}`, 2600); },
+    date() {
+      const m = find(state.sel); state.added.add(state.sel); renderReader();
+      say(m.renews ? `Reminder a week before: ${m.name} renews on ${m.renews}` : `Added to your calendar: ${m.dateLabel || "Studio visit, 10:00"}`, 2600);
+    },
     translate() {
       state.translated[state.sel] = !state.translated[state.sel];
       state.fresh = false; renderReader(); state.fresh = true;
@@ -358,6 +380,7 @@
     ["Trackers", "<b>Trackers stay blocked</b> until you say so.", async () => { await click('[data-id="fn"]', () => act.open("fn")); await wait(1700); await click("[data-images]", act.images); }],
     ["Dates", "<b>Dates go to your calendar</b> in one click.", async () => { await click('[data-id="mara"]', () => act.open("mara")); await wait(1300); await click("[data-date]", act.date); await wait(1500); await click('[data-folder="cal"]', () => { state.calMode = "week"; act.folder("cal"); }); await wait(800); }],
     ["Translate", "<b>Mail in another language?</b> Translated on your Mac, nothing sent anywhere.", async () => { await click('[data-folder="mail"]', () => act.folder("mail")); await wait(600); await click('[data-id="lucia"]', () => act.open("lucia")); await wait(1500); await click("[data-translate]", act.translate); }],
+    ["Renewals", "<b>A plan about to renew?</b> A reminder a week before, while there's time to cancel.", async () => { await click('[data-id="stream"]', () => act.open("stream")); await wait(1500); await click("[data-date]", act.date); }],
     ["Archive", "<b>Done with it?</b> Archive, and undo if you change your mind.", async () => { await click("[data-archive]", () => act.archive(false)); }],
   ];
   const dots = $(".steps"); dots.innerHTML = steps.map(() => "<i></i>").join("");

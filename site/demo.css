@@ -303,3 +303,34 @@
 @media (prefers-reduced-motion: reduce) {
   .demo *, .demo *::before, .demo *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
 }
+
+/* The list as in the app: picture with the account's letter, two lines of text, time and star on the right. */
+.row { grid-template-columns: 10px 34px minmax(0, 1fr) auto; column-gap: 9px; max-height: 140px; align-items: start; }
+.row .pic { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--w-chip); color: var(--w-muted);
+  display: grid; place-items: center; font-size: 11.5px; font-weight: 650; margin-top: 1px; }
+.row .mk { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; color: #fff;
+  font-size: 8.5px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--w-pane); }
+.row .mk.i { background: #3B82F6; } .row .mk.G { background: #F59E0B; }
+.row .txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row .subj { grid-column: auto; }
+.row .pv { color: var(--w-muted); font-size: 11.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-left: 4px; }
+.row .star svg { width: 12px; height: 12px; fill: #F4B400; stroke: #F4B400; }
+.row .codechip { grid-column: auto; }
+/* The mail's buttons in two glass capsules. */
+.tools { gap: 10px; }
+.tools .cap { display: inline-flex; gap: 0; padding: 2px 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--w-chip) 70%, transparent); backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-ink) 10%, transparent), 0 1px 3px rgb(0 0 0 / .12); }
+.tools .cap button { border-radius: 999px; }
+/* Verified as a word; Load images and Translate as small buttons under it. */
+.from { align-items: flex-start; }
+.from .badges { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.from .badges .verified { margin-left: 0; }
+.from .acts { display: flex; gap: 6px; }
+.from .chip { height: 28px; min-width: 30px; padding: 0 8px; border-radius: 999px; background: var(--w-chip); color: var(--w-ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 650; transition: background .2s; }
+.from .chip svg { width: 15px; height: 15px; }
+.from .chip i { font-style: normal; font-size: 10px; color: var(--w-muted); }
+.from .chip.on { background: var(--w-ink); color: var(--w-pane); }
+.trnote { color: var(--w-muted); font-size: 11.5px; margin: -6px 0 12px; }

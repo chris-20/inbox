@@ -16,6 +16,7 @@
     tray: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     hash: '<path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/>',
+    filter: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5h9M9.5 12.5h5M11 15.5h2"/>',
     snooze: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     chev: '<path d="m9 5 7 7-7 7"/>',
@@ -56,7 +57,11 @@
         <h4>Inbox</h4><div class="sub"></div>
         <div class="pchips"><span class="on">All</span><span>i</span><span>G</span></div>
         <div class="prows"></div>
-        <div class="tabbar glass" aria-hidden="true"><span class="on">${s("tray")}Mail</span><span>${s("cal")}Calendar</span><span>${s("hash")}Codes</span></div>
+        <div class="tabbar glass" aria-hidden="true">
+          <span class="pcal"><small>${new Date().toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}</small><b>${new Date().getDate()}</b></span>
+          <span class="pfield">${s("search")}<em>Search</em>${s("filter")}</span>
+          <span class="pnew">${s("compose")}</span>
+        </div>
       </div>
       <div class="view msg" aria-live="polite"></div>
       <div class="sheet">
@@ -85,7 +90,7 @@
       <div class="prow-wrap${m.id === enter ? " new" : ""}" data-wrap="${m.id}">
         <div class="swipe-bg"><span>${s("trash")}Trash</span></div>
         <div class="prow${m.unread ? " unread" : ""}" data-id="${m.id}" role="button" tabindex="0">
-          <i class="dot"></i><div class="pav">${m.ini}<em>${m.acct}</em></div>
+          <i class="dot"></i><div class="pav">${m.ini}<em class="${m.acct}">${m.acct}</em></div>
           <b>${m.name}</b><time>${m.t}</time><div class="ps">${m.subj}</div>
           ${m.code ? `<span class="pcode${st.copied ? " copied" : ""}">${m.code.slice(0, 3)} ${m.code.slice(3)}<button data-copy>${st.copied ? "Copied" : "Copy"}</button></span>` : ""}
         </div></div>`).join("");
