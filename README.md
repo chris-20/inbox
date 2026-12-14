@@ -25,6 +25,7 @@ Needs macOS 14 or later and Xcode 16 or later (Swift 6). The iPhone app needs Xc
 ```sh
 swift run Inbox          # run from source
 ./build.sh               # build/Inbox.app, ad-hoc signed
+scripts/dmg.sh           # build/Inbox.dmg from build/Inbox.app: Inbox, an arrow, Applications
 swift test               # unit tests
 INBOX_NETWORK_TESTS=1 swift test   # plus one test against a real IMAP server
 INBOX_DEMO=1 build/Inbox.app/Contents/MacOS/Inbox   # made-up mail, never online
