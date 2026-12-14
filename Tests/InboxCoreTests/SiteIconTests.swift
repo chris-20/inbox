@@ -27,6 +27,17 @@ import Testing
         #expect(SiteIcon.png(Data("<html>not found</html>".utf8)) == nil)
     }
 
+    @Test func theHomePageSaysWhereItsIconIs() {
+        let html = """
+            <link rel="stylesheet" href="/a.css"><link rel="icon" href="/icons/favicon-32x32.png"/>
+            <link rel="apple-touch-icon" sizes="72x72" href="https://cdn.example/pp72.png">
+            <link rel='apple-touch-icon' sizes='114x114' href='https://cdn.example/pp114.png'>
+            <link rel="mask-icon" href="/mask.svg"><link rel="icon" href="http://plain.example/x.png">
+            """
+        let found = SiteIcon.links(in: html, base: URL(string: "https://shop.example/de/home/")!).map(\.absoluteString)
+        #expect(found == ["https://cdn.example/pp114.png", "https://cdn.example/pp72.png", "https://shop.example/icons/favicon-32x32.png"])
+    }
+
     @Test func aKeptIconIsReadWithoutTheNetwork() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

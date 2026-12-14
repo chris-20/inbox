@@ -1,4 +1,6 @@
 import SwiftUI
+import Contacts
+import ContactsUI
 import InboxCore
 
 /// i1 · All inboxes, or one account's: account chips on top, search at the bottom, swipe to
@@ -66,7 +68,7 @@ struct MailList: View {
                 .contextMenu {
                     if !selecting { menu(m) }
                 } preview: {
-                    MailPeek(message: m, text: store.cachedText(m) ?? store.preview(m) ?? "")
+                    MailPeek(message: m, text: store.cachedText(m).map { MailPreview.clean($0) } ?? store.preview(m) ?? "")
                 }
                 // i12 · Settings › Swipe actions: a long swipe does the first at once, a short one shows both.
                 .swipeActions(edge: .trailing, allowsFullSwipe: left != .none) {
@@ -402,38 +404,115 @@ struct MailPeek: View {
     }
 }
 
-/// Everything from one address, newest first, as Gmail shows a sender's mail: what Inbox has
-/// of it on this iPhone, from every account and folder.
+/// Everything from one address, newest first, as Gmail's contact card shows it: who they are,
+/// write to them, their address, and their mail that Inbox has on this iPhone (every account and folder).
 struct SenderMailView: View {
     @Environment(PhoneStore.self) private var store
     let sender: Address
+    @State private var copied = false
+    @State private var addingContact = false
 
     var body: some View {
         let address = sender.email.lowercased()
         let mail = store.messages.filter { $0.from.email.lowercased() == address }.sorted { $0.date > $1.date }
-        List {
-            Section {
-                HStack(spacing: 12) {
-                    Avatar(initials: sender.initials, email: sender.email, size: 52)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(sender.display).font(.system(size: 19, weight: .bold))
-                        Text(sender.email).font(.system(size: 13)).foregroundStyle(Ink.muted).textSelection(.enabled)
-                        Text(mail.count == 1 ? "1 mail".ui : String(format: "%lld mails".ui, mail.count))
-                            .font(.system(size: 13)).foregroundStyle(Ink.muted)
+        ScrollView {
+            VStack(spacing: 18) {
+                Avatar(initials: sender.initials, email: sender.email, size: 96)
+                Text(sender.display).font(.system(size: 26, weight: .semibold)).multilineTextAlignment(.center)
+                HStack(spacing: 18) {
+                    round("envelope", "New Message".ui) { store.newMail(to: sender, from: mail.first?.accountID) }
+                    round(copied ? "checkmark" : "doc.on.doc", "Copy Address".ui) {
+                        UIPasteboard.general.string = sender.email
+                        withAnimation { copied = true }
                     }
                 }
-                .listRowSeparator(.hidden)
-            }
-            ForEach(mail) { m in
-                NavigationLink { MessageView(message: m) } label: {
-                    MailRow(message: m, mark: nil, code: store.code(for: m), preview: store.preview(m), copy: { store.copy($0) })
+                card {
+                    HStack(spacing: 14) {
+                        Image(systemName: "envelope").foregroundStyle(Ink.muted).frame(width: 24)
+                        Text(sender.email).font(.system(size: 16)).foregroundStyle(Ink.ink).textSelection(.enabled)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(16)
                 }
-                .navigationLinkIndicatorVisibility(.hidden)
-                .listRowSeparatorTint(Ink.hairline)
+                if !mail.isEmpty {
+                    card {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(mail.count == 1 ? "1 mail".ui : String(format: "%lld mails".ui, mail.count))
+                                .font(.system(size: 15, weight: .semibold)).foregroundStyle(Ink.ink)
+                                .padding(.horizontal, 16).padding(.vertical, 12)
+                            ForEach(mail) { m in
+                                Divider().overlay(Ink.hairline)
+                                NavigationLink { MessageView(message: m) } label: { row(m) }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+        }
+        .background(Ink.ground)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { addingContact = true } label: { Label("Add to Contacts".ui, systemImage: "person.badge.plus") }
             }
         }
-        .listStyle(.plain)
-        .navigationTitle(sender.display)
-        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $addingContact) { NewContact(person: sender) }
+    }
+
+    private func round(_ icon: String, _ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(Ink.ink)
+                .frame(width: 64, height: 64).background(Ink.chip, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+    }
+
+    private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        content().frame(maxWidth: .infinity, alignment: .leading)
+            .background(Ink.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    /// One of their mails: which account, the subject, when.
+    private func row(_ m: MessageSummary) -> some View {
+        HStack(spacing: 14) {
+            Text(store.account(m.accountID)?.provider.mark ?? "")
+                .font(.system(size: 13, weight: .bold)).foregroundStyle(Ink.muted)
+                .frame(width: 32, height: 32).background(Ink.chip, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(m.subject.isEmpty ? "(no subject)".ui : m.subject).font(.system(size: 16, weight: m.seen ? .regular : .semibold))
+                    .foregroundStyle(Ink.ink).lineLimit(1)
+                Text(MailRow.time(m.date)).font(.system(size: 14)).foregroundStyle(Ink.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Contacts' own New Contact sheet, the address filled in.
+struct NewContact: UIViewControllerRepresentable {
+    let person: Address
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let contact = CNMutableContact()
+        let words = person.name.split(separator: " ")
+        if let first = words.first { contact.givenName = String(first) }
+        if words.count > 1 { contact.familyName = words.dropFirst().joined(separator: " ") }
+        contact.emailAddresses = [CNLabeledValue(label: CNLabelWork, value: person.email as NSString)]
+        let vc = CNContactViewController(forNewContact: contact)
+        vc.delegate = context.coordinator
+        return UINavigationController(rootViewController: vc)
+    }
+    func updateUIViewController(_ vc: UINavigationController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator { dismiss() } }
+
+    final class Coordinator: NSObject, CNContactViewControllerDelegate {
+        let done: () -> Void
+        init(_ done: @escaping () -> Void) { self.done = done }
+        func contactViewController(_ vc: CNContactViewController, didCompleteWith contact: CNContact?) { done() }
     }
 }

@@ -794,9 +794,10 @@ final class PhoneStore {
 
     func me(_ account: Account) -> Address { Address(name: myName, email: account.email) }
 
-    func newMail() {
-        guard let account = accounts.first(where: { $0.id == selectedAccount }) ?? accounts.first else { return }
-        composing = Compose(account: account.id, message: OutgoingMessage(from: me(account), to: [], subject: "", body: ""))
+    /// A new mail; to someone, from the account their mail came to.
+    func newMail(to person: Address? = nil, from accountID: String? = nil) {
+        guard let account = accounts.first(where: { $0.id == (accountID ?? selectedAccount) }) ?? accounts.first else { return }
+        composing = Compose(account: account.id, message: OutgoingMessage(from: me(account), to: person.map { [$0] } ?? [], subject: "", body: ""))
     }
 
     func reply(_ m: MessageSummary, all: Bool) {

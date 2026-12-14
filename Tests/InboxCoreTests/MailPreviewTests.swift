@@ -14,6 +14,13 @@ import Testing
         #expect(MailPreview.text(body) == "Hi! Thursday at 10 works for us. See you there.")
     }
 
+    @Test func paddingAndEntitiesAreGone() {
+        let ebay = "Weitere Informationen liegen bei.\n\n&#847;&zwnj; &#847;&zwnj; &#847;&zwnj;\u{200B}\nIhre Bestellung &amp; Versand"
+        #expect(MailPreview.text(ebay) == "Weitere Informationen liegen bei. Ihre Bestellung & Versand")
+        #expect(MailPreview.clean("a\n\n\n\n&nbsp;b") == "a\n\nb")
+        #expect(MailPreview.clean("&#847;\u{200C} &#847;\u{200C} Hallo") == "Hallo")
+    }
+
     @Test func stopsAtTheQuote() {
         let body = "Perfect, thanks.\n\nOn Dec 6, 2026 at 10:09 PM, Mara wrote:\n> Thursday at 10?"
         #expect(MailPreview.text(body) == "Perfect, thanks.")
