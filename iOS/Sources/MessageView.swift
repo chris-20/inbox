@@ -7,6 +7,8 @@ import InboxCore
 /// HTML as on the Mac: scripts off, nothing loaded from the web.
 struct MessageView: View {
     let message: MessageSummary
+    /// HTML mail from edge to edge, no rounded card around it. False: the card with the 20-pt margins, as before.
+    static let edgeToEdge = true
     @Environment(PhoneStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var copied = false
@@ -67,6 +69,12 @@ struct MessageView: View {
                 let shown = body.flatMap { b in (showingTranslation ? translated : nil).flatMap { b.html != nil ? $0 : nil } ?? b.html }
                 // One row: Verified on the left; Translate and Load images as icons on the right.
                 HStack(spacing: 8) {
+                    if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
+                        Button { remoteHere = true } label: { Image(systemName: "photo") }
+                            .modifier(IconChip())
+                            .accessibilityLabel("Load images".ui)
+                            .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
+                    }
                     if let auth = body?.auth {
                         if auth.verdict == .verified, signs.isEmpty {
                             Label("Verified".ui, systemImage: "checkmark.shield")
@@ -87,12 +95,6 @@ struct MessageView: View {
                     Spacer(minLength: 0)
                     if let body {
                         TranslateBar(text: body.text, html: body.html, translated: $translated, showing: $showingTranslation)
-                    }
-                    if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
-                        Button { remoteHere = true } label: { Image(systemName: "photo") }
-                            .modifier(IconChip())
-                            .accessibilityLabel("Load images".ui)
-                            .accessibilityHint("Images from the web are off, so the sender can't see that you opened this.".ui)
                     }
                 }
                 if notVerified, let auth = body?.auth, auth.verdict == .suspicious {
@@ -115,7 +117,9 @@ struct MessageView: View {
                     if let html = shown {
                         MailWeb(html: html, allowRemote: remoteAlways || remoteHere, height: $webHeight)
                             .frame(height: webHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Self.edgeToEdge ? 0 : 16, style: .continuous))
+                            // Out over the page's 20-pt margins: the whole width for the mail.
+                            .padding(.horizontal, Self.edgeToEdge ? -20 : 0)
                     } else {
                         Text(showingTranslation ? translated ?? body.text : body.text)
                             .font(.system(size: 16)).lineSpacing(5).foregroundStyle(Ink.body).textSelection(.enabled)

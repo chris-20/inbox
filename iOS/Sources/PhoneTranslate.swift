@@ -37,20 +37,29 @@ struct TranslateBar: View {
            target.isEmpty ? MailLanguage.isForeign(language) : !MailLanguage.same(language, target) {
             let name = Locale.current.localizedString(forLanguageCode: language) ?? language
             VStack(alignment: .leading, spacing: 6) {
-                // One round icon: a tap translates (or shows the original again), holding picks the language.
-                Menu {
-                    Picker("Translate into".ui, selection: $target) {
-                        ForEach(Self.choices, id: \.self) { Text(Self.name($0)).tag($0) }
+                // A small capsule: the icon translates (or shows the original again), the arrow picks the language.
+                HStack(spacing: 2) {
+                    Button { if showing { showing = false } else { start() } } label: {
+                        if working { ProgressView().controlSize(.small) }
+                        else { Image(systemName: "translate").symbolVariant(showing ? .fill : .none) }
                     }
-                } label: {
-                    if working { ProgressView().controlSize(.small) }
-                    else { Image(systemName: "translate").symbolVariant(showing ? .fill : .none) }
-                } primaryAction: {
-                    if showing { showing = false } else { start() }
+                    .frame(width: 34, height: 34).contentShape(Rectangle())
+                    .disabled(working)
+                    .accessibilityLabel(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name))
+                    Menu {
+                        Picker("Translate into".ui, selection: $target) {
+                            ForEach(Self.choices, id: \.self) { Text(Self.name($0)).tag($0) }
+                        }
+                    } label: {
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Ink.muted)
+                            .frame(width: 24, height: 34).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Translate into".ui)
                 }
-                .modifier(IconChip())
-                .disabled(working)
-                .accessibilityLabel(showing ? "Show Original".ui : String(format: "Translate from %@".ui, name))
+                .font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.ink)
+                .padding(.trailing, 6)
+                .background(Ink.chip, in: Capsule())
+                .buttonStyle(.plain)
                 if let failed { Text(failed).font(.system(size: 12.5)).foregroundStyle(.red) }
             }
             .modifier(TranslateTask(source: language, target: target, pieces: pieces, request: request) { result in

@@ -68,8 +68,9 @@ struct MailList: View {
                 .contextMenu {
                     if !selecting { menu(m) }
                 } preview: {
-                    MailPeek(message: m, text: store.cachedText(m).map { MailPreview.clean($0) } ?? store.preview(m) ?? "",
-                             html: store.cachedHTML(m), allowRemote: UserDefaults.standard.bool(forKey: "loadRemoteImages"))
+                    // Only the mail and the store: its text and HTML are read when the preview shows,
+                    // not for every row each time the list redraws (that made opening a mail slow).
+                    MailPeek(message: m, store: store)
                 }
                 // i12 · Settings › Swipe actions: a long swipe does the first at once, a short one shows both.
                 .swipeActions(edge: .trailing, allowsFullSwipe: left != .none) {
@@ -410,16 +411,17 @@ struct RemovalToast: View {
     }
 }
 
-/// A held mail, read without opening it: who, what, when, and its text as far as it's here.
-/// Everything is handed in: the preview is drawn outside the app's environment.
+/// A held mail, read without opening it: who, what, when, and the mail as designed (HTML, web
+/// images only if allowed) or its text, as far as it's here. The store is handed in: the preview
+/// is drawn outside the app's environment.
 struct MailPeek: View {
     let message: MessageSummary
-    let text: String
-    /// The mail as designed, when it has HTML: shown as the reader shows it, web images only if allowed.
-    var html: String? = nil
-    var allowRemote = false
+    let store: PhoneStore
 
     var body: some View {
+        let html = store.cachedHTML(message)
+        let text = html == nil ? (store.cachedText(message).map { MailPreview.clean($0) } ?? store.preview(message) ?? "") : ""
+        let allowRemote = UserDefaults.standard.bool(forKey: "loadRemoteImages")
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Avatar(initials: message.from.initials, email: message.from.email)

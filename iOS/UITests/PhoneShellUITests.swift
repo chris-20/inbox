@@ -80,6 +80,24 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// How long opening a mail takes with 400 more in the list (the list redraws when a mail opens and is read).
+    func testOpeningAMailIsQuick() {
+        app.terminate()
+        app.launchArguments = ["-demo", "-many", "400"]
+        app.launch()
+        let row = app.staticTexts["Studio visit on Thursday"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let sender = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "mara@studio.example")).firstMatch
+        let options = XCTMeasureOptions()
+        options.iterationCount = 5
+        measure(metrics: [XCTClockMetric()], options: options) {
+            row.tap()
+            XCTAssertTrue(sender.waitForExistence(timeout: 10))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 10))
+        }
+    }
+
     /// The filter shows only unread mail; off again, everything's back.
     func testUnreadOnly() {
         let unread = app.staticTexts["Studio visit on Thursday"].firstMatch

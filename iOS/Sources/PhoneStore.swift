@@ -950,6 +950,15 @@ final class PhoneStore {
                                      auth: MailAuth.Result(verdict: email.hasSuffix("github.com") ? .verified : nil, reasons: []),
                                      calendar: calendar)
         }
+        // `-many 400`: that many older mails with long bodies, to measure the list as a real inbox.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-many"), args.indices.contains(i + 1), let n = Int(args[i + 1]) {
+            let long = String(repeating: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. ", count: 300)
+            for k in 0..<n {
+                mail(UInt32(10_000 + k), k % 2, "Sender \(k)", "sender\(k)@shop.example", "Newsletter number \(k)", minutes: Double(60 * 30 + k * 60), seen: k % 3 == 0,
+                     long, html: "<table><tr><td><p>" + long + "</p><img src=\"https://img.shop.example/\(k).png\"></td></tr></table>")
+            }
+        }
         mail(1, 1, "GitHub", "noreply@github.com", "Your GitHub sign-in code", minutes: 1, seen: false,
              "Here is your GitHub sign-in code: 482913\n\nIt expires in 10 minutes. If you didn't try to sign in, you can ignore this mail.")
         mail(2, 0, "Mara Lindqvist", "mara@studio.example", "Studio visit on Thursday", minutes: 18, seen: false,
