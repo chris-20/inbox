@@ -6,7 +6,7 @@ struct AccountsView: View {
     @Environment(PhoneStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var adding = false
-    @AppStorage("gravatar") private var gravatar = false
+    @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
     @AppStorage("findCodes") private var findCodes = true
     @AppStorage("codeInNotification") private var codeInNotification = true
@@ -54,11 +54,17 @@ struct AccountsView: View {
                 }
                 Section {
                     Toggle("Website icons".ui, isOn: $websiteIcons).tint(.green)
-                    Toggle("Pictures from Gravatar".ui, isOn: $gravatar).tint(.green)
+                    Toggle("From Contacts".ui, isOn: $fromContacts).tint(.green)
+                        .onChange(of: fromContacts) { _, on in
+                            guard on else { return }
+                            Task {
+                                if await ContactPhotos.allow() { ContactPhotos.shared.reset() } else { fromContacts = false }
+                            }
+                        }
                 } header: {
                     Text("Sender pictures".ui)
                 } footer: {
-                    Text("Icons come from the company's own website. Gravatar gets a hash of each sender's address.".ui)
+                    Text("Contact photos stay on this iPhone. Icons come from the company's own website.".ui)
                 }
                 Section {
                     Toggle("Load images from the web".ui, isOn: $loadRemoteImages).tint(.green)

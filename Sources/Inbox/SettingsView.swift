@@ -50,7 +50,7 @@ struct SettingsView: View {
             case .codes: "Sign-in codes: found on this Mac, shown at the notch, copied safely."
             case .calendar: "Dates in your mail, invitations, and your calendars through Apple Calendar."
             case .links: "Where links open, and which app handles mail and invitations on this Mac."
-            case .look: "How Inbox looks: its icon and its appearance."
+            case .look: "How Inbox looks."
             case .privacy: "Everything that could reach past your Mac and your mail provider, each one switchable."
             case .data: "Where everything Inbox keeps lives, and how to remove it."
             case .keyboard: "Every shortcut, and ⌘K for everything else."
@@ -887,7 +887,6 @@ struct LinksPane: View {
 struct LookPane: View {
     @AppStorage("appearance") private var appearance = Appearance.system.rawValue
     @AppStorage("textScale") private var textScale = 1.0
-    @AppStorage("appIcon") private var appIcon = AppIcon.paper.rawValue
     @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
     @AppStorage("iconsOnlyKnown") private var onlyKnown = true
@@ -895,38 +894,12 @@ struct LookPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-        SettingGroup(title: "App icon",
-                     footer: "Changes the Dock icon at once. While Inbox is closed, Finder and the Dock show Paper: changing the app's own file would break its signature.") {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5), spacing: 14) {
-                ForEach(AppIcon.allCases) { icon in
-                    let on = appIcon == icon.rawValue
-                    Button {
-                        appIcon = icon.rawValue
-                        AppIcon.apply(icon)
-                    } label: {
-                        VStack(spacing: 6) {
-                            AppIconView(icon: icon, size: 56, margin: false)
-                                .padding(3)
-                                .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .strokeBorder(on ? Palette.ink : .clear, lineWidth: 2))
-                            Text(icon.name).font(size: 11.5, weight: on ? .semibold : .regular)
-                                .foregroundStyle(on ? Palette.ink : Palette.muted)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(icon.name) icon")
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
-            .padding(14)
-        }
         SettingGroup(title: "Sender pictures",
-                     footer: contactsNote ?? "Without them, senders show their initials. Inbox never asks Gravatar or any other service.") {
-            ToggleRow(icon: "person.crop.circle", title: "From Contacts", detail: "Photos you already have. Nothing leaves the Mac.",
+                     footer: contactsNote ?? "Contact photos stay on this Mac. Icons come from the company's own website.") {
+            ToggleRow(icon: "person.crop.circle", title: "From Contacts", detail: "Photos you already have",
                       isOn: $fromContacts, top: false)
             ToggleRow(icon: "globe", title: "Website icons",
-                      detail: "A company's own icon, fetched once from its site (not for Gmail, iCloud and other mail providers' addresses), then kept here",
+                      detail: "Fetched once from the company's site, then kept here",
                       isOn: $websiteIcons)
             ToggleRow(icon: "person.2", title: "Only for people you've written to",
                       detail: "Off: any company that mails you learns when you first opened one of its mails", isOn: $onlyKnown, indent: true, disabled: !websiteIcons)

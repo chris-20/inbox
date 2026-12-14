@@ -1090,22 +1090,7 @@ struct MailHTMLBody: View {
     var body: some View {
         let allowed = alwaysLoad || store.remoteAllowed.contains(id)
         VStack(alignment: .leading, spacing: 10) {
-            if !allowed, MailHTML.hasRemoteContent(html) {
-                HStack(spacing: 10) {
-                    Image(systemName: "eye.slash").foregroundStyle(Palette.muted).accessibilityHidden(true)
-                    Text("Images from the web are off, so the sender can't see that you opened this.")
-                        .font(size: 12).foregroundStyle(Palette.muted)
-                    Spacer(minLength: 8)
-                    Button("Load images") { store.remoteAllowed.insert(id) }
-                        .buttonStyle(.plain)
-                        .font(size: 12, weight: .medium)
-                        .padding(.horizontal, 12).frame(height: 26)
-                        .background(Palette.ground, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Palette.hairline))
-                }
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Palette.wash, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
+            // Load images sits above, next to Translate (TranslatableBody).
             // At most as tall as the reader: a longer mail scrolls inside (see HTMLView).
             HTMLView(html: html, allowRemote: allowed, height: $height)
                 .frame(height: readerHeight > 0 ? min(height, max(200, readerHeight - 40)) : height)
@@ -1304,7 +1289,7 @@ struct TrustBadge: View {
     var body: some View {
         switch auth.verdict {
         case .verified:
-            Label(String(format: "Verified · %@".ui, domain), systemImage: "checkmark.shield")
+            Label("Verified", systemImage: "checkmark.shield")
                 .font(size: 11.5, weight: .medium)
                 .foregroundStyle(Palette.safe)
                 .padding(.horizontal, 10).frame(height: 24)

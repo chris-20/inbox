@@ -1070,3 +1070,11 @@
 "Translate from %@" = "Dịch từ %@";
 "Pull for the next mail" = "Kéo để xem thư tiếp theo";
 "Release for the next mail" = "Thả ra để xem thư tiếp theo";
+"Contact photos stay on this iPhone. Icons come from the company's own website." = "Ảnh liên hệ ở lại trên iPhone này. Biểu tượng lấy từ chính trang web của công ty.";
+"Contact photos stay on this Mac. Icons come from the company's own website." = "Ảnh liên hệ ở lại trên máy Mac này. Biểu tượng lấy từ chính trang web của công ty.";
+"Photos you already have" = "Ảnh bạn đã có";
+"Fetched once from the company's site, then kept here" = "Tải một lần từ trang của công ty, rồi giữ ở đây";
+"How Inbox looks." = "Giao diện của Inbox.";
+"Verified" = "Đã xác minh";
+"Load images. They're off, so the sender can't see that you opened this." = "Tải hình ảnh. Chúng đang tắt để người gửi không thấy bạn đã mở thư.";
+"Translate from %@. macOS downloads %@ once, then it works offline." = "Dịch từ %@. macOS tải %@ một lần, sau đó dùng ngoại tuyến.";

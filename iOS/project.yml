@@ -52,6 +52,7 @@ targets:
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Inbox
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Inbox shows your calendars next to your mail and adds dates from it. Everything stays on this iPhone."
+        INFOPLIST_KEY_NSContactsUsageDescription: "Inbox shows the photos you have of the people who write to you. They stay on this iPhone."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait

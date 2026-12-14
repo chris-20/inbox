@@ -92,7 +92,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "")?.apply()
-        AppIcon.apply(AppIcon.chosen)
         AppDelegate.tidyAppMenu()
         NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { Live.windowClosed() }

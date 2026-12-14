@@ -1070,3 +1070,11 @@
 "Translate from %@" = "Перевести с языка: %@";
 "Pull for the next mail" = "Потяните, чтобы открыть следующее письмо";
 "Release for the next mail" = "Отпустите, чтобы открыть следующее письмо";
+"Contact photos stay on this iPhone. Icons come from the company's own website." = "Фото контактов остаются на этом iPhone. Значки берутся с сайта самой компании.";
+"Contact photos stay on this Mac. Icons come from the company's own website." = "Фото контактов остаются на этом Mac. Значки берутся с сайта самой компании.";
+"Photos you already have" = "Фото, которые у вас уже есть";
+"Fetched once from the company's site, then kept here" = "Загружается один раз с сайта компании и хранится здесь";
+"How Inbox looks." = "Как выглядит Inbox.";
+"Verified" = "Проверено";
+"Load images. They're off, so the sender can't see that you opened this." = "Загрузить изображения. Они выключены, чтобы отправитель не видел, что вы открыли письмо.";
+"Translate from %@. macOS downloads %@ once, then it works offline." = "Перевести с языка: %@. macOS загрузит %@ один раз, дальше работает офлайн.";

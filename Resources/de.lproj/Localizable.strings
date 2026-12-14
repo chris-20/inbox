@@ -1070,3 +1070,11 @@
 "Translate from %@" = "Übersetzen: %@";
 "Pull for the next mail" = "Ziehen für die nächste Mail";
 "Release for the next mail" = "Loslassen für die nächste Mail";
+"Contact photos stay on this iPhone. Icons come from the company's own website." = "Kontaktfotos bleiben auf diesem iPhone. Icons kommen von der Website der Firma selbst.";
+"Contact photos stay on this Mac. Icons come from the company's own website." = "Kontaktfotos bleiben auf diesem Mac. Icons kommen von der Website der Firma selbst.";
+"Photos you already have" = "Fotos, die du schon hast";
+"Fetched once from the company's site, then kept here" = "Einmal von der Website der Firma geholt, dann hier behalten";
+"How Inbox looks." = "Wie Inbox aussieht.";
+"Verified" = "Verifiziert";
+"Load images. They're off, so the sender can't see that you opened this." = "Bilder laden. Sie sind aus, damit der Absender nicht sieht, dass du die Mail geöffnet hast.";
+"Translate from %@. macOS downloads %@ once, then it works offline." = "Übersetzen: %@. macOS lädt %@ einmal, danach geht es offline.";

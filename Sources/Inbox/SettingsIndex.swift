@@ -57,7 +57,6 @@ extension SettingsView.Pane {
         (.links, "Web links", "Links in messages, invitations and the calendar, meeting links included: a Zoom or Teams link opens its app from the browser."),
         (.links, "Open web links in", "Only links from Inbox; your Mac's default stays as it is"),
         (.links, "Clean tracking before opening", "Takes utm_, fbclid, mc_eid and the like off the link, as Search does"),
-        (.look, "App icon", "Changes the Dock icon at once. While Inbox is closed, Finder and the Dock show Paper: changing the app's own file would break its signature."),
         (.look, "Sender pictures", ""),
         (.look, "From Contacts", "Photos you already have. Nothing leaves the Mac."),
         (.look, "Website icons", "A company's own icon, fetched once from its site (not for Gmail, iCloud and other mail providers' addresses), then kept here"),

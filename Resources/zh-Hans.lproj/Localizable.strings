@@ -1070,3 +1070,11 @@
 "Translate from %@" = "从%@翻译";
 "Pull for the next mail" = "上拉查看下一封邮件";
 "Release for the next mail" = "松开查看下一封邮件";
+"Contact photos stay on this iPhone. Icons come from the company's own website." = "联系人照片保留在此 iPhone 上。图标来自公司自己的网站。";
+"Contact photos stay on this Mac. Icons come from the company's own website." = "联系人照片保留在此 Mac 上。图标来自公司自己的网站。";
+"Photos you already have" = "你已有的照片";
+"Fetched once from the company's site, then kept here" = "从公司网站获取一次，然后保存在此";
+"How Inbox looks." = "Inbox 的外观。";
+"Verified" = "已验证";
+"Load images. They're off, so the sender can't see that you opened this." = "载入图片。图片已关闭，发件人无法得知你打开了邮件。";
+"Translate from %@. macOS downloads %@ once, then it works offline." = "从%@翻译。macOS 会下载一次%@，之后可离线使用。";

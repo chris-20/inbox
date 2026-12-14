@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import InboxCore
+import Contacts
 
 /// The blueprints' palette (i1–i14): greyscale, green the one accent, for verified, codes
 /// and "on". Each colour has its light and dark value.
@@ -31,15 +32,15 @@ extension Color {
     }
 }
 
-/// A sender's initials on a round tile, or their Gravatar picture when that's turned on;
+/// A sender's initials on a round tile, or their photo from Contacts or their company's icon when those are on;
 /// the account's mark on its corner when there are several.
 struct Avatar: View {
     let initials: String
-    /// The sender's address, for Gravatar.
+    /// The sender's address: their photo in Contacts, or their company's icon.
     var email: String? = nil
     var mark: String?
     var size: CGFloat = 40
-    @AppStorage("gravatar") private var gravatar = false
+    @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
 
     var body: some View {
@@ -56,16 +57,15 @@ struct Avatar: View {
                         .overlay(Circle().strokeBorder(Color.primary.opacity(0.08)))
                 }
             }
-            .onAppear { if websiteIcons, let site = email.flatMap(SenderSite.of) { SiteIcons.shared.load(site) } }
-            .onChange(of: websiteIcons) { _, on in if on, let site = email.flatMap(SenderSite.of) { SiteIcons.shared.load(site) } }
             .overlay {
-                // No picture there (Gravatar answers 404): the initials stay.
-                if gravatar, let url = email.flatMap({ Gravatar.url(for: $0, size: Int(size * 3)) }) {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
-                    } placeholder: { EmptyView() }
+                // A photo you have of them in Contacts comes first; it never leaves the iPhone.
+                if fromContacts, let email, let photo = ContactPhotos.shared.images[email.lowercased()] {
+                    Image(uiImage: photo).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
                 }
             }
+            .onAppear { load() }
+            .onChange(of: websiteIcons) { load() }
+            .onChange(of: fromContacts) { load() }
             .overlay(alignment: .bottomTrailing) {
                 if let mark {
                     Text(mark)
@@ -79,6 +79,40 @@ struct Avatar: View {
             }
             .accessibilityHidden(true)
     }
+
+    private func load() {
+        if websiteIcons, let site = email.flatMap(SenderSite.of) { SiteIcons.shared.load(site) }
+        if fromContacts, let email { ContactPhotos.shared.load(email) }
+    }
+}
+
+/// Photos of the people who write, from Contacts on this iPhone (Settings › Sender pictures):
+/// looked up once per address, kept in memory, never sent anywhere.
+@MainActor @Observable
+final class ContactPhotos {
+    static let shared = ContactPhotos()
+    private(set) var images: [String: UIImage] = [:]
+    @ObservationIgnored private var asked: Set<String> = []
+
+    func load(_ email: String) {
+        let key = email.lowercased()
+        guard CNContactStore.authorizationStatus(for: .contacts) == .authorized, asked.insert(key).inserted else { return }
+        Task.detached(priority: .utility) {
+            let keys = [CNContactThumbnailImageDataKey as CNKeyDescriptor]
+            let found = try? CNContactStore().unifiedContacts(matching: CNContact.predicateForContacts(matchingEmailAddress: key), keysToFetch: keys)
+            guard let data = found?.lazy.compactMap(\.thumbnailImageData).first, let image = UIImage(data: data) else { return }
+            await MainActor.run { ContactPhotos.shared.images[key] = image }
+        }
+    }
+
+    /// Asks for Contacts the first time the switch goes on; off again if the answer is no.
+    static func allow() async -> Bool {
+        if CNContactStore.authorizationStatus(for: .contacts) == .authorized { return true }
+        return (try? await CNContactStore().requestAccess(for: .contacts)) ?? false
+    }
+
+    /// Settings changed: look again.
+    func reset() { images = [:]; asked = [] }
 }
 
 /// Companies' own icons (SiteIcon), fetched once per site and kept in Caches; the view redraws when one comes.
