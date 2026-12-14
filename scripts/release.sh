@@ -2,7 +2,7 @@
 # Publishes a Mac release:  scripts/release.sh 0.12.0 "What's new, in a line or two"
 #
 #  1. VERSION and the app (build.sh), committed and pushed;
-#  2. the DMG (Inbox.dmg, with an Applications shortcut), notarised and stapled when
+#  2. the DMG (Inbox.dmg, scripts/dmg.sh: Inbox, an arrow, Applications), notarised and stapled when
 #     NOTARY_PROFILE names a notarytool keychain profile (needs a Developer ID);
 #  3. the GitHub release v<version> with the DMG;
 #  4. only then the appcast entry (site/appcast.xml), signed with the Sparkle key in this
@@ -29,14 +29,9 @@ echo "$V" > VERSION
 ./build.sh
 git add VERSION && git commit -q -m "Inbox $V" && git push -q origin HEAD:main
 
-# 2 · the DMG
+# 2 · the DMG (scripts/dmg.sh: the window with the background and the icons in place)
 DMG=build/Inbox.dmg
-STAGE=$(mktemp -d)
-cp -R build/Inbox.app "$STAGE/"
-ln -s /Applications "$STAGE/Applications"
-rm -f "$DMG"
-hdiutil create -volname "Inbox $V" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
-rm -rf "$STAGE"
+scripts/dmg.sh
 IDENTITY="${INBOX_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk -F'"' '/Developer ID Application|Apple Development/ { print $2; exit }')}"
 [ -n "$IDENTITY" ] && codesign --force --sign "$IDENTITY" "$DMG" >/dev/null
