@@ -903,6 +903,14 @@ struct MessageView: View {
                         .fixedSize()
                         .help("Snooze: hide it until later")
                         .accessibilityLabel("Snooze")
+                        Menu { RemindMenu(message: m) } label: {
+                            Image(systemName: "checklist").font(size: 13, weight: .medium).foregroundStyle(Palette.muted)
+                        }
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                        .help("Remind Me: a reminder in Reminders, with a link back to this mail")
+                        .accessibilityLabel("Remind Me")
                         .frame(width: Metrics.door, height: Metrics.door)
                         }
                         .modifier(GlassCapsule())
@@ -1220,6 +1228,7 @@ struct MessageActions: View {
             ForEach(store.moveTargets(for: message)) { f in Button(f.display) { store.move(message, to: f) } }
         }
         Menu("Snooze") { SnoozeMenu(message: message) }
+        Menu("Remind Me") { RemindMenu(message: message) }
     }
 }
 
@@ -1240,6 +1249,23 @@ extension View {
 }
 
 /// Later today, this evening, tomorrow, the weekend, next week; or back now.
+/// Remind Me: the same quick times as Send Later, into Reminders.
+struct RemindMenu: View {
+    @Environment(MailStore.self) private var store
+    let message: MessageSummary
+
+    var body: some View {
+        ForEach(SendLater.choices(), id: \.title) { c in
+            Button(c.title.ui) {
+                Task {
+                    let failed = await MailReminders.add(message, due: c.date)
+                    store.notice = failed ?? String(format: "Reminder set for %@.".ui, c.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+                }
+            }
+        }
+    }
+}
+
 struct SnoozeMenu: View {
     @Environment(MailStore.self) private var store
     let message: MessageSummary

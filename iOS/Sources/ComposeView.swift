@@ -17,6 +17,8 @@ struct ComposeView: View {
     /// A reply's cursor at the very start, above the quote.
     @State private var selection: TextSelection?
     @State private var error: String?
+    /// Days after sending to remind you if nobody answered; 0: don't.
+    @State private var followUp = 0
     /// Cancel with something written: keep it in Drafts, throw it away, or go on.
     @State private var leaving = false
     @State private var savingDraft = false
@@ -82,6 +84,13 @@ struct ComposeView: View {
                             Button(c.title.ui) { send(at: c.date) }
                         }
                         Button("Choose a Time…".ui, systemImage: "calendar") { choosingTime = true }
+                        Picker(selection: $followUp) {
+                            Text("Don't remind me".ui).tag(0)
+                            Text("Remind me in 1 day if no reply".ui).tag(1)
+                            Text("Remind me in 3 days if no reply".ui).tag(3)
+                            Text("Remind me in a week if no reply".ui).tag(7)
+                        } label: { Label("Remind me if no reply".ui, systemImage: followUp > 0 ? "bell.badge" : "bell") }
+                        .pickerStyle(.menu)
                     } label: {
                         Label("Send".ui, systemImage: "arrow.up")
                     } primaryAction: { send() }
@@ -171,7 +180,7 @@ struct ComposeView: View {
     private func send(at date: Date? = nil) {
         guard let from = store.account(account), let message = current() else { return }
         do {
-            try store.queue(message, account: from.id, at: date)
+            try store.queue(message, account: from.id, at: date, followUp: followUp)
             dismiss()
         } catch {
             self.error = error.localizedDescription

@@ -245,6 +245,7 @@ struct MessageView: View {
                     Divider()
                     Button { store.toggleSeen(message); dismiss() } label: { Label("Mark as Unread".ui, systemImage: "envelope.badge") }
                     Button { snoozing = message } label: { Label("Snooze…".ui, systemImage: "moon.zzz") }
+                    RemindMenu(message: message)
                 } label: {
                     Label("Reply".ui, systemImage: "arrowshape.turn.up.left")
                 } primaryAction: {

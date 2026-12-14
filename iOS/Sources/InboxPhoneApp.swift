@@ -98,11 +98,12 @@ struct RootView: View {
             }
         }
         .sheet(item: Binding(get: { store.composing }, set: { store.composing = $0 })) { ComposeView(start: $0) }
+        .overlay(alignment: .top) { NoticeBanner() }
         // From a widget or Control Center: inbox://open?id=…, inbox://compose, inbox://codes.
         .onOpenURL { url in
             guard url.scheme == "inbox" else { return }
             switch url.host() {
-            case "open": store.opening = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "id" }?.value
+            case "open", "message": store.opening = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "id" }?.value
             case "compose": store.newMail()
             case "codes": store.showCodes = true
             default: break

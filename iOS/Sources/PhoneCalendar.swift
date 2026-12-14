@@ -160,6 +160,28 @@ final class PhoneCalendar {
         return days.isEmpty ? nil : FreeTimes.text(days)
     }
 
+    /// "Remind Me" on a mail: a reminder in Reminders, titled with the subject, with the sender and a link back.
+    /// nil when it's saved; otherwise what went wrong.
+    func remind(_ m: MessageSummary, at due: Date) async -> String? {
+        if demo { return nil }
+        if EKEventStore.authorizationStatus(for: .reminder) != .fullAccess {
+            guard (try? await store.requestFullAccessToReminders()) == true else {
+                return "Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox.".ui
+            }
+        }
+        guard let list = store.defaultCalendarForNewReminders() else { return "There's no Reminders list to add to.".ui }
+        let r = EKReminder(eventStore: store)
+        r.calendar = list
+        r.title = m.subject.isEmpty ? "(no subject)".ui : m.subject
+        r.notes = String(format: "From %@".ui, m.from.display + (m.from.email.isEmpty ? "" : " <\(m.from.email)>"))
+        var link = URLComponents(string: "inbox://message")
+        link?.queryItems = [URLQueryItem(name: "id", value: m.id)]
+        r.url = link?.url
+        r.dueDateComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: due)
+        r.addAlarm(EKAlarm(absoluteDate: due))
+        do { try store.save(r, commit: true); return nil } catch { return error.localizedDescription }
+    }
+
     func ekEvent(_ id: String) -> EKEvent? { demo ? nil : store.event(withIdentifier: id) }
 
     private static func make(_ e: EKEvent) -> Event {

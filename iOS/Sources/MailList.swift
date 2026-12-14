@@ -205,6 +205,7 @@ struct MailList: View {
         Button { store.toggleSeen(m) } label: {
             Label(m.seen ? "Mark as Unread".ui : "Mark as Read".ui, systemImage: m.seen ? "envelope.badge" : "envelope.open")
         }
+        RemindMenu(message: m)
         if selection == nil {
             Button { withAnimation(.snappy) { store.selecting = true; picked = [m.id] } } label: {
                 Label("Select".ui, systemImage: "checkmark.circle")
@@ -554,5 +555,52 @@ struct NewContact: UIViewControllerRepresentable {
         let done: () -> Void
         init(_ done: @escaping () -> Void) { self.done = done }
         func contactViewController(_ vc: CNContactViewController, didCompleteWith contact: CNContact?) { done() }
+    }
+}
+
+/// Remind Me: the same quick times as Send Later, into Reminders.
+struct RemindMenu: View {
+    @Environment(PhoneStore.self) private var store
+    @Environment(PhoneCalendar.self) private var calendar
+    let message: MessageSummary
+
+    var body: some View {
+        Menu {
+            ForEach(SendLater.choices(), id: \.title) { c in
+                Button(c.title.ui) {
+                    Task {
+                        let failed = await calendar.remind(message, at: c.date)
+                        store.notice = failed ?? String(format: "Reminder set for %@.".ui,
+                                                        c.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+                    }
+                }
+            }
+        } label: { Label("Remind Me".ui, systemImage: "checklist") }
+    }
+}
+
+/// The store's notice, for a moment at the top.
+struct NoticeBanner: View {
+    @Environment(PhoneStore.self) private var store
+
+    var body: some View {
+        VStack {
+            if let text = store.notice {
+                Text(text)
+                    .font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.ink)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .glassEffect(.regular, in: Capsule())
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task(id: text) {
+                        try? await Task.sleep(for: .seconds(2.5))
+                        withAnimation(.snappy) { store.notice = nil }
+                    }
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+            Spacer()
+        }
+        .padding(.top, 6)
+        .animation(.snappy, value: store.notice)
+        .allowsHitTesting(false)
     }
 }

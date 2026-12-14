@@ -18,6 +18,10 @@ final class PhoneStore {
     private(set) var refreshing = false
     private(set) var lastRefresh: Date?
     var selectedAccount: String?
+    /// A line shown for a moment at the top: "Reminder set for Tue 15 Dec, 08:00."
+    var notice: String?
+    /// Message-ID of a mail you sent → when to remind you if nobody has answered it.
+    private(set) var followUps: [String: Date] = (UserDefaults.standard.dictionary(forKey: "followUps") as? [String: Date]) ?? [:]
     /// The search field at the bottom: sender and subject here, the full text in the cache.
     var query = ""
     private var folders: [Folder] = []
@@ -436,6 +440,19 @@ final class PhoneStore {
         messages = db.messages().filter { known.contains($0.accountID) && $0.mailbox == "INBOX" }
             .sorted { $0.date > $1.date }
         learnFirstSeen()
+        settleFollowUps()
+    }
+
+    /// Answered (a mail in reply, from someone else) or long past: no reminder any more.
+    private func settleFollowUps() {
+        guard !followUps.isEmpty else { return }
+        let mine = Set(accounts.map { $0.email.lowercased() })
+        for (id, due) in followUps {
+            let answered = messages.contains { $0.inReplyTo == id && !mine.contains($0.from.email.lowercased()) }
+            if answered { PhoneNotifier.unschedule(followUp: id) }
+            if answered || due < Date().addingTimeInterval(-86_400) { followUps[id] = nil }
+        }
+        UserDefaults.standard.set(followUps, forKey: "followUps")
     }
 
     private func save() {
@@ -831,8 +848,15 @@ final class PhoneStore {
 
     /// Into the Outbox: it goes after the undo seconds, or at `at` (Send Later). There's no
     /// server: the iPhone sends it then if iOS lets Inbox run, else a notification asks to open it.
-    func queue(_ message: OutgoingMessage, account: String, at: Date? = nil) throws {
+    func queue(_ message: OutgoingMessage, account: String, at: Date? = nil, followUp days: Int = 0) throws {
         try message.validate()
+        if days > 0 {
+            // A notification set now comes even with Inbox closed; a reply that arrives first takes it back.
+            let due = (at ?? Date()).addingTimeInterval(TimeInterval(days) * 86_400)
+            followUps[message.messageID] = due
+            UserDefaults.standard.set(followUps, forKey: "followUps")
+            PhoneNotifier.followUp(message.messageID, subject: message.subject, to: message.to.map(\.display).joined(separator: ", "), at: due)
+        }
         know(message)
         let item = OutboxItem(account: account, message: message, sendAfter: at ?? Date().addingTimeInterval(Self.undoSeconds))
         if demo { outbox.append(item) } else { db.enqueue(item); outbox = db.outbox() }

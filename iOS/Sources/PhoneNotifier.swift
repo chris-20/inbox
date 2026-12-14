@@ -79,6 +79,20 @@ enum PhoneNotifier {
                                                                      trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
     }
 
+    /// "No reply yet from Mara": set when the mail is sent, for the day chosen.
+    static func followUp(_ messageID: String, subject: String, to: String, at due: Date) {
+        let content = UNMutableNotificationContent()
+        content.title = String(format: "No reply yet from %@".ui, to)
+        content.body = subject.isEmpty ? "(no subject)".ui : subject
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "followup-" + messageID, content: content,
+                                                                     trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(60, due.timeIntervalSinceNow), repeats: false)))
+    }
+
+    static func unschedule(followUp messageID: String) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["followup-" + messageID])
+    }
+
     static func unschedule(snooze id: String) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["snooze-" + id])
     }

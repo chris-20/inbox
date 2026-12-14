@@ -219,6 +219,21 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertEqual(app.textFields["Location"].firstMatch.value as? String, "Café Bloom")
     }
 
+    /// Remind Me from the held mail's menu sets a reminder and says when.
+    func testRemindMeFromHold() {
+        let row = app.staticTexts["Studio visit on Thursday"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.press(forDuration: 1.0)
+        let remind = app.buttons["Remind Me"].firstMatch
+        XCTAssertTrue(remind.waitForExistence(timeout: 3))
+        remind.tap()
+        let hour = app.buttons["In an hour"].firstMatch
+        XCTAssertTrue(hour.waitForExistence(timeout: 3))
+        hour.tap()
+        let said = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Reminder set for")).firstMatch
+        XCTAssertTrue(said.waitForExistence(timeout: 3), "no word that the reminder was set")
+    }
+
     /// Offer Free Times writes the next working days' free hours into the mail.
     func testOfferFreeTimes() {
         let new = app.buttons["New Message"].firstMatch

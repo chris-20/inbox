@@ -1093,3 +1093,7 @@
 "Title, or “Lunch with Anna Fri 1pm at Café”" = "Titel, oder „Mittagessen mit Anna Fr 13 Uhr im Café“";
 "Offer Free Times" = "Freie Zeiten anbieten";
 "No free hours found in the next working days, or Calendar isn't allowed." = "In den nächsten Arbeitstagen ist nichts frei, oder Inbox darf nicht auf den Kalender zugreifen.";
+"Reminder set for %@." = "Erinnerung für %@ gesetzt.";
+"There's no Reminders list to add to." = "Es gibt keine Erinnerungsliste, in die Inbox das eintragen kann.";
+"Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox." = "Dafür braucht Inbox Zugriff auf Erinnerungen. Du kannst ihn in Einstellungen › Apps › Inbox erlauben.";
+"Inbox needs access to Reminders for this. You can allow it in System Settings › Privacy & Security › Reminders." = "Dafür braucht Inbox Zugriff auf Erinnerungen. Du kannst ihn in Systemeinstellungen › Datenschutz & Sicherheit › Erinnerungen erlauben.";
