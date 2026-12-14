@@ -1097,3 +1097,16 @@
 "There's no Reminders list to add to." = "Es gibt keine Erinnerungsliste, in die Inbox das eintragen kann.";
 "Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox." = "Dafür braucht Inbox Zugriff auf Erinnerungen. Du kannst ihn in Einstellungen › Apps › Inbox erlauben.";
 "Inbox needs access to Reminders for this. You can allow it in System Settings › Privacy & Security › Reminders." = "Dafür braucht Inbox Zugriff auf Erinnerungen. Du kannst ihn in Systemeinstellungen › Datenschutz & Sicherheit › Erinnerungen erlauben.";
+"Encrypted" = "Verschlüsselt";
+"Signed" = "Signiert";
+"Encrypted · Signed" = "Verschlüsselt · Signiert";
+"Signed · not trusted" = "Signiert · nicht vertraut";
+"Signature broken" = "Signatur beschädigt";
+"Signed by %@." = "Signiert von %@.";
+"Encrypted with S/MIME for a certificate that isn't on this Mac. Add yours to Keychain Access to read it." = "Mit S/MIME für ein Zertifikat verschlüsselt, das nicht auf diesem Mac ist. Füge deines in der Schlüsselbundverwaltung hinzu, um sie zu lesen.";
+"Encrypted with S/MIME and opened with your certificate on this Mac. It isn't kept on disk." = "Mit S/MIME verschlüsselt und mit deinem Zertifikat auf diesem Mac geöffnet. Sie wird nicht auf der Festplatte gespeichert.";
+"Signed by %@ with S/MIME: the mail is as they sent it, and their certificate is trusted on this Mac." = "Von %@ mit S/MIME signiert: Die Mail ist unverändert, und das Zertifikat ist auf diesem Mac vertrauenswürdig.";
+"Signed by %@ and unchanged since, but this Mac doesn't trust the certificate (made by themselves, expired, or for another address)." = "Von %@ signiert und seitdem unverändert, aber dieser Mac vertraut dem Zertifikat nicht (selbst erstellt, abgelaufen oder für eine andere Adresse).";
+"This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Diese Mail wurde nach dem Signieren verändert, oder ihre Signatur ist beschädigt. Trau ihrem Inhalt nicht.";
+"Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Mit S/MIME verschlüsselt. Öffne sie in Inbox auf deinem Mac, mit deinem Zertifikat.";
+"Signed with S/MIME. Inbox on the Mac checks the signature." = "Mit S/MIME signiert. Inbox auf dem Mac prüft die Signatur.";

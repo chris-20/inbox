@@ -960,6 +960,7 @@ struct MessageView: View {
                                auth.verdict != .verified || (store.phishing(m).isEmpty && store.folder(.junk, of: m.accountID)?.name != m.mailbox) {
                                 TrustBadge(auth: auth, domain: Leaks.site(store.realSender(m)))
                             }
+                            if let smime = store.bodies[m.id]?.smime { SMIMEBadge(smime: smime) }
                             if let body = store.bodies[m.id] {
                                 TranslateControls(id: m.id, text: body.text, html: body.html, state: translation)
                             }
@@ -1320,6 +1321,50 @@ struct NoticeToast: View {
 
 /// Green when the provider verified the sender; amber, with why, when it
 /// couldn't; nothing when it didn't say (Search's two colours).
+/// S/MIME, said plainly: signed and checked, signed but not trusted here, changed after signing, encrypted.
+struct SMIMEBadge: View {
+    let smime: SMIME
+
+    var body: some View {
+        Label(title, systemImage: icon)
+            .font(size: 11.5, weight: .medium)
+            .foregroundStyle(color)
+            .padding(.horizontal, 10).frame(height: 24)
+            .background(color.opacity(0.1), in: Capsule())
+            .help(help)
+    }
+
+    private var title: String {
+        switch (smime.kind, smime.check) {
+        case (.encrypted, .noKey): "Encrypted".ui
+        case (.encrypted, _): smime.check == .valid ? "Encrypted · Signed".ui : "Encrypted".ui
+        case (_, .valid): "Signed".ui
+        case (_, .untrusted): "Signed · not trusted".ui
+        default: "Signature broken".ui
+        }
+    }
+    private var icon: String {
+        smime.kind == .encrypted ? "lock.fill" : smime.check == .valid ? "signature" : smime.check == .untrusted ? "signature" : "exclamationmark.triangle"
+    }
+    private var color: Color {
+        switch smime.check {
+        case .valid: Palette.safe
+        case .broken: Palette.unsafe
+        default: Palette.muted
+        }
+    }
+    private var help: String {
+        let who = smime.signer ?? "?"
+        switch (smime.kind, smime.check) {
+        case (.encrypted, .noKey): return "Encrypted with S/MIME for a certificate that isn't on this Mac. Add yours to Keychain Access to read it.".ui
+        case (.encrypted, _): return String(format: "Encrypted with S/MIME and opened with your certificate on this Mac. It isn't kept on disk.".ui) + (smime.check == .valid ? " " + String(format: "Signed by %@.".ui, who) : "")
+        case (_, .valid): return String(format: "Signed by %@ with S/MIME: the mail is as they sent it, and their certificate is trusted on this Mac.".ui, who)
+        case (_, .untrusted): return String(format: "Signed by %@ and unchanged since, but this Mac doesn't trust the certificate (made by themselves, expired, or for another address).".ui, who)
+        default: return "This mail was changed after it was signed, or its signature is damaged. Don't trust what it says.".ui
+        }
+    }
+}
+
 struct TrustBadge: View {
     let auth: MailAuth.Result
     /// The domain that was checked: a pass proves only that this domain sent it.

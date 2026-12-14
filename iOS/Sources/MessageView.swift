@@ -95,6 +95,15 @@ struct MessageView: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    // S/MIME: recognised here; iOS gives apps no way to check or open it, the Mac does.
+                    if let smime = body?.smime {
+                        Label(smime.kind == .encrypted ? "Encrypted".ui : "Signed".ui, systemImage: smime.kind == .encrypted ? "lock.fill" : "signature")
+                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.muted)
+                            .padding(.horizontal, 12).frame(height: 34)
+                            .background(Ink.chip, in: Capsule())
+                            .accessibilityHint(smime.kind == .encrypted ? "Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate.".ui
+                                                                        : "Signed with S/MIME. Inbox on the Mac checks the signature.".ui)
+                    }
                     Spacer(minLength: 0)
                     // The mail's own actions together on the right: Load images, then Translate.
                     if let shown, !remoteAlways, !remoteHere, MailHTML.hasRemoteContent(shown) {
@@ -134,6 +143,9 @@ struct MessageView: View {
                             .clipShape(RoundedRectangle(cornerRadius: Self.edgeToEdge ? 0 : 16, style: .continuous))
                             // Out over the page's 20-pt margins: the whole width for the mail.
                             .padding(.horizontal, Self.edgeToEdge ? -20 : 0)
+                    } else if body.smime?.kind == .encrypted, body.text.isEmpty {
+                        Label("Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate.".ui, systemImage: "lock.fill")
+                            .font(.system(size: 15)).foregroundStyle(Ink.muted)
                     } else {
                         Text(showingTranslation ? translated ?? body.text : body.text)
                             .font(.system(size: 16)).lineSpacing(5).foregroundStyle(Ink.body).textSelection(.enabled)

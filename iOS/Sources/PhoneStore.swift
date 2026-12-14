@@ -980,7 +980,8 @@ final class PhoneStore {
             messages.append(m)
             bodies[m.id] = MIME.Body(text: text, html: html, attachments: name == "Mara Lindqvist" ? ["floor-plan.pdf"] : [],
                                      auth: MailAuth.Result(verdict: email.hasSuffix("github.com") ? .verified : nil, reasons: []),
-                                     calendar: calendar)
+                                     calendar: calendar,
+                                     smime: name == "Mara Lindqvist" ? SMIME(kind: .signed) : nil)
         }
         // `-many 400`: that many older mails with long bodies, to measure the list as a real inbox.
         let args = ProcessInfo.processInfo.arguments

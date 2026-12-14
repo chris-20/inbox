@@ -1,0 +1,22 @@
+From: Mara Lindqvist <mara@studio.example>
+To: Alex <alex@example.com>
+Subject: Studio visit
+MIME-Version: 1.0
+MIME-Version: 1.0
+Content-Disposition: attachment; filename="smime.p7m"
+Content-Type: application/x-pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"
+Content-Transfer-Encoding: base64
+
+MIICGgYJKoZIhvcNAQcDoIICCzCCAgcCAQAxggFxMIIBbQIBADBVMD0xFzAVBgNV
+BAMMDk1hcmEgTGluZHF2aXN0MSIwIAYJKoZIhvcNAQkBFhNtYXJhQHN0dWRpby5l
+eGFtcGxlAhRQpX5sUPzUChPEJDGuPYQynEj9nDANBgkqhkiG9w0BAQEFAASCAQA2
+oVfC5tWCyLy5N0v2hHLl+lWVUivj0ebtduLvReCCY8IbKl7E89ZMRBrqlvofTTOM
+oX3In5kkx3DTH6f6NNk6XBkeTS64CvUixgKHMddaNLzsvdnJB5c2ZlmA2nwTz8RF
+quownbvF/j+MolEKJ+iwh5Uc7eHXwPfcTCea47vVytMwvrX3HhnHG4i94Z1mGQF3
+TArd9OUJfQ8fcvqrlBhbKXKzG92dwwu140KyCBT6kkIewA+NFZ19D4pMO5P55R9m
+EBuoi+Yckv2Yb2AL9rQJu+7XxUzeoVBa9QjYa5kLwtonlGWUGF67HodBNg2d5H/Y
+4+653706eR+5fAre9ZzaMIGMBgkqhkiG9w0BBwEwHQYJYIZIAWUDBAEqBBB9un+d
+Wk1Hq2PcSqx32S9ogGDyAqGO2FnD+74gkkpEZqMR0MQpIxuk+qxFtc0LXaSoOmqo
+Nsmvd4IyfIqkwTjhVS9VyFR8cT2eJRZJp1PC46vGjeavfLu/unx5RuYFhVtUM6uQ
+TgqlzZmLdi9GsTytgrg=
+

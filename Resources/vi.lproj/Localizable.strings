@@ -1097,3 +1097,16 @@
 "There's no Reminders list to add to." = "Không có danh sách Lời nhắc để thêm vào.";
 "Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox." = "Inbox cần quyền truy cập Lời nhắc. Bạn có thể cho phép trong Cài đặt › Ứng dụng › Inbox.";
 "Inbox needs access to Reminders for this. You can allow it in System Settings › Privacy & Security › Reminders." = "Inbox cần quyền truy cập Lời nhắc. Bạn có thể cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Lời nhắc.";
+"Encrypted" = "Đã mã hóa";
+"Signed" = "Đã ký";
+"Encrypted · Signed" = "Đã mã hóa · Đã ký";
+"Signed · not trusted" = "Đã ký · không tin cậy";
+"Signature broken" = "Chữ ký bị hỏng";
+"Signed by %@." = "Ký bởi %@.";
+"Encrypted with S/MIME for a certificate that isn't on this Mac. Add yours to Keychain Access to read it." = "Được mã hóa S/MIME cho chứng chỉ không có trên Mac này. Thêm chứng chỉ của bạn vào Truy cập Chuỗi khóa để đọc.";
+"Encrypted with S/MIME and opened with your certificate on this Mac. It isn't kept on disk." = "Được mã hóa S/MIME và mở bằng chứng chỉ của bạn trên Mac này. Không được lưu trên ổ đĩa.";
+"Signed by %@ with S/MIME: the mail is as they sent it, and their certificate is trusted on this Mac." = "Được %@ ký bằng S/MIME: thư không bị thay đổi và chứng chỉ được tin cậy trên Mac này.";
+"Signed by %@ and unchanged since, but this Mac doesn't trust the certificate (made by themselves, expired, or for another address)." = "Được %@ ký và không thay đổi, nhưng Mac này không tin chứng chỉ (tự tạo, hết hạn hoặc cho địa chỉ khác).";
+"This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Thư đã bị thay đổi sau khi ký hoặc chữ ký bị hỏng. Đừng tin nội dung của nó.";
+"Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Được mã hóa S/MIME. Mở trong Inbox trên Mac của bạn, với chứng chỉ của bạn.";
+"Signed with S/MIME. Inbox on the Mac checks the signature." = "Được ký bằng S/MIME. Inbox trên Mac kiểm tra chữ ký.";

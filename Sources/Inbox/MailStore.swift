@@ -1801,11 +1801,14 @@ final class MailStore {
             let raw = try await client.fetchRaw(uid: m.uid)
             if markSeen { try await client.markSeen(uid: m.uid) }
             await client.logout()
-            let body = MIME.body(of: raw)
+            let body = SMIMECheck.body(of: raw, from: m.from.email)
             bodies[m.id] = body
+            // An encrypted mail opened here stays in memory: written to the cache or the search index,
+            // its plain text would sit on the disk unprotected. Opening it again fetches and opens it again.
+            let sealed = body.smime?.opened == true
             // Under the 1 MB first fetch, this is the whole mail: its attachments open at once.
-            if !body.attachments.isEmpty, raw.count < 1_048_576 { keepWhole(raw, of: m.id) }
-            db.saveBody(body, for: m)
+            if !sealed, !body.attachments.isEmpty, raw.count < 1_048_576 { keepWhole(raw, of: m.id) }
+            if !sealed { db.saveBody(body, for: m) }
             if markSeen { db.setSeen(m, true) }
             updateSearch()
         } catch {

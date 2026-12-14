@@ -1097,3 +1097,16 @@
 "There's no Reminders list to add to." = "没有可添加的提醒事项列表。";
 "Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox." = "Inbox 需要访问提醒事项。你可以在“设置 › App › Inbox”中允许。";
 "Inbox needs access to Reminders for this. You can allow it in System Settings › Privacy & Security › Reminders." = "Inbox 需要访问提醒事项。你可以在“系统设置 › 隐私与安全性 › 提醒事项”中允许。";
+"Encrypted" = "已加密";
+"Signed" = "已签名";
+"Encrypted · Signed" = "已加密 · 已签名";
+"Signed · not trusted" = "已签名 · 不受信任";
+"Signature broken" = "签名已损坏";
+"Signed by %@." = "由 %@ 签名。";
+"Encrypted with S/MIME for a certificate that isn't on this Mac. Add yours to Keychain Access to read it." = "已用 S/MIME 为不在此 Mac 上的证书加密。将你的证书添加到钥匙串访问即可阅读。";
+"Encrypted with S/MIME and opened with your certificate on this Mac. It isn't kept on disk." = "已用 S/MIME 加密，并在此 Mac 上用你的证书打开。不会保存在磁盘上。";
+"Signed by %@ with S/MIME: the mail is as they sent it, and their certificate is trusted on this Mac." = "由 %@ 用 S/MIME 签名：邮件未被改动，其证书在此 Mac 上受信任。";
+"Signed by %@ and unchanged since, but this Mac doesn't trust the certificate (made by themselves, expired, or for another address)." = "由 %@ 签名且未被改动，但此 Mac 不信任该证书（自签、过期或用于其他地址）。";
+"This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "此邮件在签名后被改动，或签名已损坏。不要相信其内容。";
+"Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "已用 S/MIME 加密。请在 Mac 上的 Inbox 中用你的证书打开。";
+"Signed with S/MIME. Inbox on the Mac checks the signature." = "已用 S/MIME 签名。Mac 上的 Inbox 会检查签名。";

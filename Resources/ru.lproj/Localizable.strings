@@ -1097,3 +1097,16 @@
 "There's no Reminders list to add to." = "Нет списка напоминаний, куда добавить.";
 "Inbox needs access to Reminders for this. You can allow it in Settings › Apps › Inbox." = "Для этого Inbox нужен доступ к Напоминаниям. Его можно разрешить в Настройки › Приложения › Inbox.";
 "Inbox needs access to Reminders for this. You can allow it in System Settings › Privacy & Security › Reminders." = "Для этого Inbox нужен доступ к Напоминаниям. Его можно разрешить в Системные настройки › Конфиденциальность и безопасность › Напоминания.";
+"Encrypted" = "Зашифровано";
+"Signed" = "Подписано";
+"Encrypted · Signed" = "Зашифровано · Подписано";
+"Signed · not trusted" = "Подписано · нет доверия";
+"Signature broken" = "Подпись повреждена";
+"Signed by %@." = "Подписано: %@.";
+"Encrypted with S/MIME for a certificate that isn't on this Mac. Add yours to Keychain Access to read it." = "Зашифровано S/MIME для сертификата, которого нет на этом Mac. Добавьте свой в Связку ключей, чтобы прочитать.";
+"Encrypted with S/MIME and opened with your certificate on this Mac. It isn't kept on disk." = "Зашифровано S/MIME и открыто вашим сертификатом на этом Mac. На диске не сохраняется.";
+"Signed by %@ with S/MIME: the mail is as they sent it, and their certificate is trusted on this Mac." = "Подписано %@ (S/MIME): письмо не изменено, сертификат на этом Mac доверенный.";
+"Signed by %@ and unchanged since, but this Mac doesn't trust the certificate (made by themselves, expired, or for another address)." = "Подписано %@ и не изменено, но этот Mac не доверяет сертификату (самодельный, просрочен или для другого адреса).";
+"This mail was changed after it was signed, or its signature is damaged. Don't trust what it says." = "Письмо изменено после подписи, или подпись повреждена. Не доверяйте его содержимому.";
+"Encrypted with S/MIME. Open it in Inbox on your Mac, with your certificate." = "Зашифровано S/MIME. Откройте его в Inbox на Mac с вашим сертификатом.";
+"Signed with S/MIME. Inbox on the Mac checks the signature." = "Подписано S/MIME. Inbox на Mac проверяет подпись.";

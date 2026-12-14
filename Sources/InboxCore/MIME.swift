@@ -68,9 +68,12 @@ public enum MIME {
         public var calendar: String?
         /// How to leave the mailing list it came from, when it says.
         public var unsubscribe: Unsubscribe?
+        /// Signed or encrypted with S/MIME, and what the Mac found.
+        public var smime: SMIME?
 
         public init(text: String, html: String? = nil, attachments: [String], auth: MailAuth.Result? = nil, calendar: String? = nil,
-                    unsubscribe: Unsubscribe? = nil) {
+                    unsubscribe: Unsubscribe? = nil, smime: SMIME? = nil) {
+            self.smime = smime
             self.calendar = calendar
             self.unsubscribe = unsubscribe
             self.text = text
@@ -90,7 +93,7 @@ public enum MIME {
             let isICS = p.contentType.lowercased() == "text/calendar" || p.contentType.lowercased() == "application/ics"
                 || p.filename?.lowercased().hasSuffix(".ics") == true
             if isICS, calendar == nil { calendar = p.decodedText }
-            if let name = p.filename { attachments.append(name); return }
+            if let name = p.filename { if !SMIME.isSignatureFile(name) { attachments.append(name) }; return }
             if isICS { return }
             let type = p.contentType.lowercased()
             if type == "text/plain", plain == nil { plain = p.decodedText }
@@ -98,7 +101,8 @@ public enum MIME {
         }
         let text = plain ?? html.map(stripHTML) ?? ""
         return Body(text: text.trimmingCharacters(in: .whitespacesAndNewlines), html: html, attachments: attachments,
-                    auth: MailAuth.check(raw), calendar: calendar, unsubscribe: Unsubscribe.parse(raw))
+                    auth: MailAuth.check(raw), calendar: calendar, unsubscribe: Unsubscribe.parse(raw),
+                    smime: SMIME.kind(of: raw).map { SMIME(kind: $0) })
     }
 
     /// The bytes of the attachment called `name`, decoded.

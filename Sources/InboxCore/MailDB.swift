@@ -51,6 +51,7 @@ public final class MailDB {
         addColumn("body", "auth TEXT")
         addColumn("body", "calendar TEXT")
         addColumn("body", "unsubscribe TEXT")
+        addColumn("body", "smime TEXT")
         // 0.12: when the server got it (a sender can't fake it), and the Screener's lookup by sender.
         addColumn("message", "received REAL")
         try? exec("CREATE INDEX IF NOT EXISTS message_sender ON message (lower(from_email))")
@@ -287,9 +288,9 @@ public final class MailDB {
 
     public func saveBody(_ body: MIME.Body, for m: MessageSummary) {
         transaction {
-            run("INSERT OR REPLACE INTO body (account, mailbox, uid, text, html, attachments, auth, calendar, unsubscribe) VALUES (?,?,?,?,?,?,?,?,?)",
+            run("INSERT OR REPLACE INTO body (account, mailbox, uid, text, html, attachments, auth, calendar, unsubscribe, smime) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 m.accountID, m.mailbox, Int64(m.uid), body.text, body.html, Self.json(body.attachments), body.auth.map(Self.json), body.calendar,
-                body.unsubscribe.map(Self.json))
+                body.unsubscribe.map(Self.json), body.smime.map(Self.json))
             index(m, body: body.text)
         }
     }
@@ -312,13 +313,14 @@ public final class MailDB {
 
     public func body(of m: MessageSummary) -> MIME.Body? {
         var out: MIME.Body?
-        query("SELECT text, html, attachments, auth, calendar, unsubscribe FROM body WHERE account = ? AND mailbox = ? AND uid = ?",
+        query("SELECT text, html, attachments, auth, calendar, unsubscribe, smime FROM body WHERE account = ? AND mailbox = ? AND uid = ?",
               [m.accountID, m.mailbox, Int64(m.uid)]) { row in
             out = MIME.Body(text: row.text(0), html: row.optionalText(1),
                             attachments: (try? JSONDecoder().decode([String].self, from: Data(row.text(2).utf8))) ?? [],
                             auth: row.optionalText(3).flatMap { try? JSONDecoder().decode(MailAuth.Result.self, from: Data($0.utf8)) },
                             calendar: row.optionalText(4),
-                            unsubscribe: row.optionalText(5).flatMap { try? JSONDecoder().decode(Unsubscribe.self, from: Data($0.utf8)) })
+                            unsubscribe: row.optionalText(5).flatMap { try? JSONDecoder().decode(Unsubscribe.self, from: Data($0.utf8)) },
+                            smime: row.optionalText(6).flatMap { try? JSONDecoder().decode(SMIME.self, from: Data($0.utf8)) })
         }
         return out
     }

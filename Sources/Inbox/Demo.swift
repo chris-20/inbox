@@ -20,14 +20,14 @@ extension MailStore {
         let verified = MailAuth.Result(verdict: .verified, reasons: [])
         var uid: UInt32 = 100
         func mail(_ account: Account, _ name: String, _ email: String, _ subject: String, minutes: Double, seen: Bool = true,
-                  flagged: Bool = false, _ text: String, html: String? = nil, files: [String] = [], auth: MailAuth.Result? = nil) {
+                  flagged: Bool = false, _ text: String, html: String? = nil, files: [String] = [], auth: MailAuth.Result? = nil, smime: SMIME? = nil) {
             uid += 1
             let m = MessageSummary(accountID: account.id, uid: uid, from: Address(name: name, email: email),
                                    to: [Address(name: "Alex Rivera", email: account.email)], subject: subject,
                                    date: now.addingTimeInterval(-minutes * 60), seen: seen, flagged: flagged,
                                    messageID: "<demo\(uid)@example.com>")
             db.upsert([m])
-            db.saveBody(MIME.Body(text: text, html: html, attachments: files, auth: auth), for: m)
+            db.saveBody(MIME.Body(text: text, html: html, attachments: files, auth: auth, smime: smime), for: m)
             // INBOX_DEMO_SELECT=<part of a subject>: opens that mail at launch, for screenshots and checks.
             if let pick = ProcessInfo.processInfo.environment["INBOX_DEMO_SELECT"], subject.localizedCaseInsensitiveContains(pick) {
                 let pick = m.id
@@ -39,7 +39,7 @@ extension MailStore {
              auth: verified)
         mail(icloud, "Mara Lindqvist", "mara@lindqvist-studio.example", "Studio visit on Thursday", minutes: 14, seen: false,
              "Hi Alex,\n\nThursday at 10 works for us. I'll bring the floor plan, and Jo can show you the workshop.\n\nShall we meet at the entrance on Harbour Street?\n\nMara",
-             files: ["floor-plan.pdf"])
+             files: ["floor-plan.pdf"], smime: SMIME(kind: .signed, check: .valid, signer: "mara@lindqvist-studio.example"))
         mail(gmail, "Nordbahn", "tickets@nordbahn.example", "Your ticket: Hamburg → Berlin, 17 Dec", minutes: 52,
              "Have a good trip!\n\nICE 1009 · Wed 17 Dec · Hamburg Hbf 08:24 → Berlin Hbf 10:05 · Coach 7, seat 64\n\nYour ticket is attached.",
              files: ["ticket-ICE1009.pdf"], auth: verified)

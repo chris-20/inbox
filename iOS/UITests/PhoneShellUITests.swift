@@ -219,6 +219,13 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertEqual(app.textFields["Location"].firstMatch.value as? String, "Café Bloom")
     }
 
+    /// A mail signed with S/MIME says so in its header row.
+    func testSignedMailSaysSo() {
+        app.staticTexts["Studio visit on Thursday"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Signed"].firstMatch.waitForExistence(timeout: 5), "no Signed label on an S/MIME mail")
+        XCTAssertFalse(app.staticTexts["smime.p7s"].exists)
+    }
+
     /// Remind Me from the held mail's menu sets a reminder and says when.
     func testRemindMeFromHold() {
         let row = app.staticTexts["Studio visit on Thursday"].firstMatch
