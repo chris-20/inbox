@@ -28,6 +28,11 @@ import Testing
         #expect(m.start == at(12, 14, 14) && m.end == at(12, 14, 15))
         #expect(parse("Abendessen übermorgen um 19").start == at(12, 16, 19))
         #expect(parse("Review von 10 bis 11:30 am Mittwoch").end == at(12, 16, 11, 30))
+        // "Uhr" after both times, or written out as hours with "h".
+        for text in ["Kino 20 Uhr bis 23 Uhr", "Kino von 20 Uhr bis 23 Uhr", "Kino 20:00 Uhr - 23:00 Uhr", "Kino 20h-23h", "Kino 20 bis 23 Uhr"] {
+            let k = parse(text)
+            #expect(k.start == at(12, 14, 20) && k.end == at(12, 14, 23) && k.title == "Kino", "\(text)")
+        }
     }
 
     @Test func englishWithDurationAndPlace() {

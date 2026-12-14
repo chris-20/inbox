@@ -64,8 +64,8 @@ public enum QuickEntry {
             day = upcoming(w, next: false, today: today, calendar: calendar)
         }
 
-        // ── The time: a range first ("13-14 Uhr", "9-9:15am", "von 10 bis 11:30"), then one time.
-        let t = #"(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?"#
+        // ── The time: a range first ("13-14 Uhr", "20 Uhr bis 23 Uhr", "9-9:15am", "von 10 bis 11:30"), then one time.
+        let t = #"(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|uhr|h)?"#
         if let g = take(#"(?:\s|^)(?:von\s+|from\s+|um\s+|at\s+)?"# + t + #"\s*(?:-|–|—|bis|to|until)\s*"# + t + #"\s*(uhr|h)?(?=\s|[,.]|$)"#),
            let h1 = Int(g[1] ?? ""), let h2 = Int(g[4] ?? ""),
            g[2] != nil || g[3] != nil || g[5] != nil || g[6] != nil || g[7] != nil || g[0]!.lowercased().contains(where: { "vfua".contains($0) }) {
