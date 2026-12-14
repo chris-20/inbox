@@ -200,7 +200,7 @@ extension OutgoingMessage {
             Date: \(original.date.formatted(date: .abbreviated, time: .shortened))
             Subject: \(original.subject)
             """
-        return OutgoingMessage(from: me, to: [], subject: subject, body: "\n\n\(header)\n\n\(originalText)")
+        return OutgoingMessage(from: me, to: [], subject: subject, body: "\n\n\(header)\n\n\(MailPreview.clean(originalText))")
     }
 
     /// "-- " on its own line: mail apps know what follows is a signature.
@@ -216,7 +216,8 @@ extension OutgoingMessage {
 
     static func quote(_ m: MessageSummary, _ text: String) -> String {
         let intro = "On \(m.date.formatted(date: .abbreviated, time: .shortened)), \(m.from.display) wrote:"
-        let lines = text.components(separatedBy: .newlines).map { $0.isEmpty ? ">" : "> \($0)" }
+        // As people read it: newsletters' "&#847;&zwnj;" padding and runs of blank lines gone.
+        let lines = MailPreview.clean(text).components(separatedBy: .newlines).map { $0.isEmpty ? ">" : "> \($0)" }
         return intro + "\n" + lines.joined(separator: "\n")
     }
 }

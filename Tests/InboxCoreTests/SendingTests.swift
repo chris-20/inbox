@@ -64,6 +64,10 @@ import Testing
         let all = OutgoingMessage.reply(to: original, body: "", from: me, all: true)
         #expect(all.cc.map(\.email) == ["jo@studio.se"])               // not me
         #expect(OutgoingMessage.reply(to: { var o = original; o.subject = "RE: x"; return o }(), body: "", from: me, all: false).subject == "RE: x")
+        // eBay's padding isn't quoted as code.
+        let padded = OutgoingMessage.reply(to: original, body: "Versand mit DHL\n\n\n\n&#847;&zwnj; &#847;&zwnj; &#847;&zwnj;", from: me, all: false)
+        #expect(!padded.body.contains("&#847;") && !padded.body.contains("&zwnj;"))
+        #expect(padded.body.hasSuffix("> Versand mit DHL"))
     }
 
     @Test func parsesTypedAddressLists() {
