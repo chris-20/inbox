@@ -23,28 +23,59 @@ public enum MailPreview {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// A rule ("{ margin: 0px; }") with the selectors before it (".tableClass", "@media … and (max-width:600px)").
-    private static let cssRule = try! NSRegularExpression(
-        // Selectors: .class, #id, @media …, or a real HTML tag, each with its own :hover/.class tail,
-        // several with commas; never plain words.
-        pattern: #"(?:@media[^{}]*|(?:(?:[.#][\w\-]+|\b(?:td|th|tr|table|tbody|body|html|div|span|p|a|img|ul|ol|li|h[1-6]|center)\b)[\w\-:.#>*\[\]="']*[ \t,]*)+)?\{[^{}]*:[^{}]*\}"#,
-        options: [.caseInsensitive])
-    /// A rule the text was cut off in.
-    private static let cssTail = try! NSRegularExpression(pattern: #"[.#@][\w\-]+[^{}\n]*\{[^{}]*:[^{}]*$"#)
+    /// HTML tags a style sheet names as selectors ("td", "a:hover"); plain words never count.
+    static let cssTags: Set<String> = ["td", "th", "tr", "table", "tbody", "thead", "body", "html", "div", "span", "p", "a", "img",
+                                       "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "center", "font", "b", "i", "u", "u"]
+    static let ruleMark: Character = "\u{1}"
+
+    /// ".tableClass", "#main", "td.cell", "a:hover", ">", "span[data-a=b]": a selector, not a word of the mail.
+    static func isSelector(_ t: Substring) -> Bool {
+        guard let f = t.first else { return false }
+        if ".#*>+~[".contains(f) { return true }
+        let name = t.prefix { $0.isLetter || $0.isNumber }
+        guard cssTags.contains(name.lowercased()) else { return false }
+        return name.count == t.count || ".#:[>".contains(t[t.index(t.startIndex, offsetBy: name.count)])
+    }
 
     /// Style sheets some senders leave in their plain text (Preply's ".tableClass { margin: 0px … }"):
-    /// gone, inner rules first so an @media block goes too.
+    /// each rule's block becomes a mark, then the selectors before each mark go, word by word from the
+    /// end; an @media block left empty goes too. Linear: no pattern here can try a text two ways.
     static func withoutCSS(_ text: String) -> String {
         guard text.contains("{") else { return text }
         var s = text
-        while true {
-            var next = cssRule.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "")
-            // An @media block emptied by the line above.
-            next = next.replacingOccurrences(of: #"@media[^{}]*\{\s*\}"#, with: "", options: .regularExpression)
+        for _ in 0..<4 {
+            var next = s.replacingOccurrences(of: #"\{[^{}:]*:[^{}]*\}"#, with: String(ruleMark), options: .regularExpression)
+            next = stripSelectors(next)
+            next = next.replacingOccurrences(of: #"@media[^{}]*\{[\s]*\}"#, with: "", options: .regularExpression)
             if next == s { break }
             s = next
         }
-        return cssTail.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "")
+        // A rule the text was cut off in.
+        s = s.replacingOccurrences(of: #"\{[^{}:\n]*:[^{}]*$"#, with: String(ruleMark), options: .regularExpression)
+        return stripSelectors(s)
+    }
+
+    /// Takes out each mark and the selectors right before it.
+    private static func stripSelectors(_ s: String) -> String {
+        guard s.contains(ruleMark) else { return s }
+        let pieces = s.split(separator: ruleMark, omittingEmptySubsequences: false)
+        var out = ""
+        for (n, piece) in pieces.enumerated() {
+            var p = piece
+            if n < pieces.count - 1 {
+                // Before a mark: drop trailing selectors, one at a time, until a word of the mail.
+                while !p.isEmpty {
+                    let trimmed = p.prefix(through: p.lastIndex(where: { !" \t,".contains($0) }) ?? p.startIndex)
+                    guard !trimmed.isEmpty, !(trimmed.count == 1 && " \t,".contains(trimmed.first!)) else { p = trimmed.dropLast(trimmed.count); break }
+                    let start = trimmed.lastIndex(where: { " \t\n,".contains($0) }).map { trimmed.index(after: $0) } ?? trimmed.startIndex
+                    let token = trimmed[start...]
+                    guard isSelector(token) else { p = trimmed + " "; break }
+                    p = trimmed[..<start]
+                }
+            }
+            out += p
+        }
+        return out
     }
 
     public static func text(_ body: String, limit: Int = 200) -> String {

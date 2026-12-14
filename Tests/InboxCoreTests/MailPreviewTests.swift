@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import InboxCore
 
@@ -21,6 +22,17 @@ import Testing
         #expect(MailPreview.clean("&#847;\u{200C} &#847;\u{200C} Hallo") == "Hallo")
     }
 
+    /// A newsletter's whole style sheet in its text (Preply's): cleaned in a blink, not minutes.
+    @Test func longStyleSheetsAreQuick() {
+        let rule = ".tableClass td.cell a:hover, .col-2 > .x span[data-a=\"b\"] { margin: 0px 0px; padding: 0 } "
+        let unclosed = "self .tableClass td.cell .x .y .z .w .v .u .t .s { margin: 0px 0px; padding: 0 "
+        let text = "Show up for your future " + String(repeating: rule, count: 400) + String(repeating: unclosed, count: 40) + " Your lesson is at 10."
+        let start = Date()
+        _ = MailPreview.clean(text)
+        _ = Renewals.find(in: text)
+        #expect(Date().timeIntervalSince(start) < 1, "took \(Date().timeIntervalSince(start)) s")
+    }
+
     @Test func styleSheetsInTheTextAreGone() {
         #expect(MailPreview.text("Show up for your future self .tableClass { margin: 0px 0px; padding: 0 } Your lesson is at 10.")
                 == "Show up for your future self Your lesson is at 10.")
@@ -28,6 +40,9 @@ import Testing
                 == "Hi\n\nBye")
         #expect(MailPreview.clean("Lesson soon .tableClass { margin: 0px 0px") == "Lesson soon")
         #expect(MailPreview.clean("Use {name} in templates.") == "Use {name} in templates.")
+        // Rules back to back, or first in the text: nothing before them to look at.
+        #expect(MailPreview.clean("{ margin: 0 }{ padding: 0 } Hi") == "Hi")
+        #expect(MailPreview.clean(".a { margin: 0 } .b { padding: 0 }") == "")
     }
 
     @Test func stopsAtTheQuote() {
