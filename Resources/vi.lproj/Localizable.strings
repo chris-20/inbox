@@ -1078,3 +1078,5 @@
 "Verified" = "Đã xác minh";
 "Load images. They're off, so the sender can't see that you opened this." = "Tải hình ảnh. Chúng đang tắt để người gửi không thấy bạn đã mở thư.";
 "Translate from %@. macOS downloads %@ once, then it works offline." = "Dịch từ %@. macOS tải %@ một lần, sau đó dùng ngoại tuyến.";
+"Lines per mail" = "Số dòng mỗi thư";
+"In the list: sender, subject and the mail's first lines" = "Trong danh sách: người gửi, tiêu đề và vài dòng đầu của thư";

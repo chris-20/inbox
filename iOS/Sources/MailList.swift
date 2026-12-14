@@ -25,7 +25,7 @@ struct MailList: View {
         // Fetched texts arriving redraw the list with their previews.
         let _ = store.previewRevision
         // A selection only while choosing: with one, a tap picks the row instead of opening it.
-        List(selection: selecting ? $picked : nil) {
+        List {
             // On iPad the sidebar picks the account.
             if selection == nil, store.accounts.count > 1 {
                 AccountChips().listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
@@ -48,10 +48,18 @@ struct MailList: View {
             }
             ForEach(store.visible) { m in
                 let row = MailRow(message: m, mark: store.accounts.count > 1 && store.selectedAccount == nil ? store.account(m.accountID)?.provider.mark : nil,
+                                  markColor: store.accountColor(m.accountID),
                                   code: store.code(for: m), preview: store.preview(m), copy: { store.copy($0) },
-                                  star: selecting ? nil : { store.toggleFlagged(m) })
+                                  star: selecting ? nil : { store.toggleFlagged(m) }, checked: selecting ? picked.contains(m.id) : nil)
                 Group {
-                    if let selection {
+                    if selecting {
+                        // Choosing: a tap ticks it; the picture turns into the tick, nothing moves aside.
+                        Button {
+                            if picked.contains(m.id) { picked.remove(m.id) } else { picked.insert(m.id) }
+                        } label: { row.contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(picked.contains(m.id) ? .isSelected : [])
+                    } else if let selection {
                         // The chosen mail on a light grey with its text as it is, as on the Mac
                         // (the list's own selection turns the text white on the tint).
                         Button { selection.wrappedValue = m.id } label: { row.contentShape(Rectangle()) }
@@ -94,7 +102,6 @@ struct MailList: View {
         .listStyle(.plain)
         // Scrolling puts the search's keyboard away (a tap anywhere does too: KeyboardDismisser).
         .scrollDismissesKeyboard(.immediately)
-        .environment(\.editMode, .constant(selecting ? .active : .inactive))
         .sensoryFeedback(.selection, trigger: selecting) { _, now in now }
         .navigationTitle(selecting ? String(format: "%lld selected".ui, picked.count) : title)
         .navigationSubtitle(selecting ? "" : subtitle)
@@ -270,20 +277,38 @@ struct AccountChips: View {
 struct MailRow: View {
     let message: MessageSummary
     let mark: String?
+    var markColor: Color? = nil
     let code: String?
     /// The start of its text, once fetched (MailPreview).
     var preview: String? = nil
     var copy: (String) -> Void = { _ in }
     /// The star, as in Gmail: IMAP's \Flagged. None while choosing.
     var star: (() -> Void)? = nil
+    /// Choosing: ticked or not, shown in the picture's place.
+    var checked: Bool? = nil
     static let gold = Color(light: 0xF4B400, dark: 0xFDD663)
     @State private var copied = false
+    /// Settings › Mail list: lines per mail, 4 (sender, subject, two of text), 3 or 2.
+    @AppStorage("listLines") private var lines = 4
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             // Unread: a dot and bold, never colour alone.
             Circle().fill(message.seen ? Color.clear : Ink.ink).frame(width: 8, height: 8).padding(.top, 16)
-            Avatar(initials: message.from.initials, email: message.from.email, mark: mark)
+            Group {
+                if let checked {
+                    Image(systemName: checked ? "checkmark" : "").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(checked ? Color.green : Ink.chip, in: Circle())
+                        .overlay(Circle().strokeBorder(checked ? .clear : Ink.muted.opacity(0.5), lineWidth: 1.5))
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                        .accessibilityHidden(true)
+                } else {
+                    Avatar(initials: message.from.initials, email: message.from.email, mark: mark, markColor: markColor)
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy(duration: 0.2), value: checked)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(message.from.display).font(.system(size: 16, weight: message.seen ? .regular : .semibold)).lineLimit(1)
@@ -295,9 +320,9 @@ struct MailRow: View {
                         Text(message.subject.isEmpty ? "(no subject)".ui : message.subject)
                             .font(.system(size: 14, weight: message.seen ? .regular : .semibold))
                             .foregroundStyle(message.seen ? Ink.body : Ink.ink)
-                            .lineLimit(preview == nil ? 2 : 1)
-                        if let preview {
-                            Text(preview).font(.system(size: 14)).foregroundStyle(Ink.muted).lineLimit(2)
+                            .lineLimit(preview == nil || lines == 2 ? (lines == 2 ? 1 : 2) : 1)
+                        if let preview, lines > 2 {
+                            Text(preview).font(.system(size: 14)).foregroundStyle(Ink.muted).lineLimit(lines - 2)
                         }
                     }
                     Spacer(minLength: 4)

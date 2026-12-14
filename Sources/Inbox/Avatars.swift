@@ -55,6 +55,9 @@ struct Avatar: View {
     @Environment(MailStore.self) private var store
     let person: Address
     var size: CGFloat = 34
+    /// Which account, with several: its letter on the picture's corner, in the account's colour.
+    var mark: String = ""
+    var markColor: Color = .gray
 
     @AppStorage("textScale") private var scale = 1.0
 
@@ -76,6 +79,15 @@ struct Avatar: View {
                     .foregroundStyle(Palette.muted)
                     .frame(width: size, height: size)
                     .background(Palette.wash, in: Circle())
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if !mark.isEmpty {
+                Text(mark).font(.system(size: size * 0.26, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .background(markColor, in: Circle())
+                    .overlay(Circle().stroke(Palette.ground, lineWidth: 1.5))
+                    .offset(x: 2, y: 2)
             }
         }
         .accessibilityHidden(true)

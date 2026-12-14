@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import Observation
@@ -404,6 +405,13 @@ final class PhoneStore {
     }
 
     func account(_ id: String) -> Account? { accounts.first { $0.id == id } }
+
+    /// The account's colour, by the order added: the same palette as the Mac's.
+    func accountColor(_ id: String) -> Color {
+        let i = accounts.firstIndex { $0.id == id } ?? 0
+        let v = Account.palette[i % Account.palette.count]
+        return Color(light: v, dark: v)
+    }
 
     /// The sign-in code in a mail: from its text once fetched, else its subject.
     func code(for m: MessageSummary) -> String? {

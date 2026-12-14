@@ -1078,3 +1078,5 @@
 "Verified" = "Verifiziert";
 "Load images. They're off, so the sender can't see that you opened this." = "Bilder laden. Sie sind aus, damit der Absender nicht sieht, dass du die Mail geöffnet hast.";
 "Translate from %@. macOS downloads %@ once, then it works offline." = "Übersetzen: %@. macOS lädt %@ einmal, danach geht es offline.";
+"Lines per mail" = "Zeilen pro Mail";
+"In the list: sender, subject and the mail's first lines" = "In der Liste: Absender, Betreff und die ersten Zeilen der Mail";

@@ -7,6 +7,7 @@ struct AccountsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var adding = false
     @AppStorage("photosFromContacts") private var fromContacts = false
+    @AppStorage("listLines") private var listLines = 4
     @AppStorage("websiteIcons") private var websiteIcons = false
     @AppStorage("findCodes") private var findCodes = true
     @AppStorage("codeInNotification") private var codeInNotification = true
@@ -94,6 +95,14 @@ struct AccountsView: View {
                     swipePicker("Swipe right, also shows".ui, $right2)
                 } header: {
                     Text("Swipe actions".ui)
+                }
+                Section {
+                    Picker("Lines per mail".ui, selection: $listLines) {
+                        ForEach([4, 3, 2], id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Lines per mail".ui)
                 }
                 Section {
                     Link("Privacy".ui, destination: URL(string: "https://github.com/smallfry132/inbox/blob/main/PRIVACY.md")!)

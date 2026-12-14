@@ -4,6 +4,8 @@ import Security
 /// An account as Inbox keeps it: never the password, which lives in the
 /// keychain under the same id.
 public struct Account: Codable, Identifiable, Equatable, Sendable {
+    /// Told apart at a glance: blue, orange, green, purple, pink, teal, red, indigo, by the order added.
+    public static let palette: [UInt32] = [0x3B82F6, 0xF59E0B, 0x10B981, 0xA855F7, 0xEC4899, 0x14B8A6, 0xEF4444, 0x6366F1]
     public var id: String { email }
     public var email: String
     public var providerID: String

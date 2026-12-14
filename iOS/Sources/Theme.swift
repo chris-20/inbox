@@ -39,6 +39,8 @@ struct Avatar: View {
     /// The sender's address: their photo in Contacts, or their company's icon.
     var email: String? = nil
     var mark: String?
+    /// The account's colour for its letter.
+    var markColor: Color? = nil
     var size: CGFloat = 40
     @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
@@ -69,11 +71,11 @@ struct Avatar: View {
             .overlay(alignment: .bottomTrailing) {
                 if let mark {
                     Text(mark)
-                        .font(.system(size: 8.5, weight: .bold))
-                        .foregroundStyle(Ink.muted)
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(markColor == nil ? Ink.muted : .white)
                         .frame(width: 17, height: 17)
-                        .background(Ink.chip, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).stroke(Ink.ground, lineWidth: 2))
+                        .background(markColor ?? Ink.chip, in: Circle())
+                        .overlay(Circle().stroke(Ink.ground, lineWidth: 2))
                         .offset(x: 3, y: 3)
                 }
             }

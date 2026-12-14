@@ -1078,3 +1078,5 @@
 "Verified" = "已验证";
 "Load images. They're off, so the sender can't see that you opened this." = "载入图片。图片已关闭，发件人无法得知你打开了邮件。";
 "Translate from %@. macOS downloads %@ once, then it works offline." = "从%@翻译。macOS 会下载一次%@，之后可离线使用。";
+"Lines per mail" = "每封邮件行数";
+"In the list: sender, subject and the mail's first lines" = "列表中：发件人、主题和邮件开头几行";

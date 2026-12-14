@@ -713,6 +713,8 @@ struct MessageRow: View {
     var star: (() -> Void)? = nil
     /// Two lines of its text, once it's here (MailPreview).
     var preview: String? = nil
+    /// Settings › Look: lines per mail in the list, 4 (sender, subject, two of text), 3 or 2.
+    @AppStorage("listLines") private var lines = 4
     static let gold = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         ? NSColor(red: 0.992, green: 0.839, blue: 0.388, alpha: 1) : NSColor(red: 0.957, green: 0.706, blue: 0, alpha: 1) })
     @Environment(\.colorScheme) private var scheme
@@ -725,22 +727,31 @@ struct MessageRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            if ticking {
-                Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                    .font(size: 16).foregroundStyle(picked ? Color.accentColor : Palette.muted)
-                    .padding(.top, 8)
-                    .accessibilityHidden(true)
-            }
             // Unread: a clear dot, the sender bold, the subject in ink.
             // Read: no dot, nothing bold, the subject quiet.
             Circle()
                 .fill(message.seen ? .clear : Palette.ink)
                 .frame(width: 8, height: 8)
                 .padding(.top, 14)
-            Avatar(person: message.from, size: 34).padding(.top, 2)
+            // Choosing: the picture turns into the tick, so nothing moves aside.
+            Group {
+                if ticking {
+                    Image(systemName: picked ? "checkmark" : "").font(size: 15, weight: .bold).foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(picked ? Color.accentColor : Palette.wash, in: Circle())
+                        .overlay(Circle().strokeBorder(picked ? .clear : Palette.muted.opacity(0.5), lineWidth: 1.5))
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                        .accessibilityHidden(true)
+                } else {
+                    Avatar(person: message.from, size: 34, mark: mark, markColor: account?.color ?? .gray)
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy(duration: 0.2), value: ticking)
+            .animation(.snappy(duration: 0.2), value: picked)
+            .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    if !mark.isEmpty { Mark(text: mark) }
                     Text(message.from.display).lineLimit(1)
                         .font(size: 13, weight: message.seen ? .regular : .semibold)
                         .foregroundStyle(message.seen ? Palette.ink.opacity(0.85) : Palette.ink)
@@ -766,21 +777,9 @@ struct MessageRow: View {
                         .font(size: 12.5, weight: message.seen ? .regular : .medium)
                         .foregroundStyle(message.seen ? Palette.muted : Palette.ink)
                         .lineLimit(1)
-                    if let account {
-                        Spacer(minLength: 6)
-                        // Which account, in words: no colour to learn, readable without telling colours apart.
-                        Text(account.name)
-                            .font(size: 10.5, weight: .semibold)
-                            // Darkened on light backgrounds: amber or yellow on its own tint is hard to read.
-                            .foregroundStyle(scheme == .light ? Color(nsColor: NSColor(account.color).blended(withFraction: 0.45, of: .black) ?? NSColor(account.color)) : account.color)
-                            .lineLimit(1)
-                            .padding(.horizontal, 7).padding(.vertical, 1)
-                            .background(account.color.opacity(0.14), in: Capsule())
-                            .fixedSize()
-                    }
                 }
-                if let preview {
-                    Text(preview).font(size: 12).foregroundStyle(Palette.muted).lineLimit(2)
+                if let preview, lines > 2 {
+                    Text(preview).font(size: 12).foregroundStyle(Palette.muted).lineLimit(lines - 2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let code {

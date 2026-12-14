@@ -1078,3 +1078,5 @@
 "Verified" = "Проверено";
 "Load images. They're off, so the sender can't see that you opened this." = "Загрузить изображения. Они выключены, чтобы отправитель не видел, что вы открыли письмо.";
 "Translate from %@. macOS downloads %@ once, then it works offline." = "Перевести с языка: %@. macOS загрузит %@ один раз, дальше работает офлайн.";
+"Lines per mail" = "Строк на письмо";
+"In the list: sender, subject and the mail's first lines" = "В списке: отправитель, тема и первые строки письма";

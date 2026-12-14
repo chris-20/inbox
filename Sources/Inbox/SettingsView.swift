@@ -887,6 +887,7 @@ struct LinksPane: View {
 struct LookPane: View {
     @AppStorage("appearance") private var appearance = Appearance.system.rawValue
     @AppStorage("textScale") private var textScale = 1.0
+    @AppStorage("listLines") private var listLines = 4
     @AppStorage("photosFromContacts") private var fromContacts = false
     @AppStorage("websiteIcons") private var websiteIcons = false
     @State private var contactsNote: String?
@@ -931,6 +932,12 @@ struct LookPane: View {
                     ForEach(TextSize.choices, id: \.scale) { Text($0.name.ui).tag($0.scale) }
                 }
                 .labelsHidden().fixedSize()
+            }
+            SettingRow(icon: "list.bullet", title: "Lines per mail", detail: "In the list: sender, subject and the mail's first lines") {
+                Picker("Lines per mail", selection: $listLines) {
+                    ForEach([4, 3, 2], id: \.self) { Text("\($0)").tag($0) }
+                }
+                .labelsHidden().pickerStyle(.segmented).fixedSize()
             }
         }
         }

@@ -188,7 +188,7 @@ final class MailStore {
     // MARK: Account colours (Settings › Accounts)
 
     /// Told apart at a glance: blue, orange, green, purple, pink, teal, red, indigo, by the order added.
-    static let accountPalette = ["#3B82F6", "#F59E0B", "#10B981", "#A855F7", "#EC4899", "#14B8A6", "#EF4444", "#6366F1"]
+    static let accountPalette = Account.palette.map { String(format: "#%06X", $0) }
     /// Account id → "#RRGGBB" chosen in Settings.
     private(set) var accountColors: [String: String] = UserDefaults.standard.dictionary(forKey: "accountColors") as? [String: String] ?? [:]
 
