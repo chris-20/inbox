@@ -30,7 +30,7 @@ struct PhoneBar: View {
                 PlaceSwitch()
                 Group {
                     switch store.place {
-                    case .mail: SearchField(text: $store.query, prompt: "Search".ui)
+                    case .mail: SearchField(text: $store.query, prompt: "Search".ui, unreadOnly: $store.unreadOnly)
                     case .calendar: SearchField(text: $store.calendarQuery, prompt: "Search events".ui)
                     case .codes: Color.clear.frame(height: 50)
                     }
@@ -108,6 +108,8 @@ struct BarButton: View {
 struct SearchField: View {
     @Binding var text: String
     let prompt: String
+    /// The mail's unread filter, at the field's end as on the Mac: green while only unread mail shows.
+    var unreadOnly: Binding<Bool>? = nil
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -118,6 +120,17 @@ struct SearchField: View {
             if !text.isEmpty {
                 Button { text = ""; focused = false } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Ink.muted) }
                     .buttonStyle(.plain).accessibilityLabel("Clear search".ui)
+            }
+            if let unreadOnly {
+                Button { withAnimation(.snappy) { unreadOnly.wrappedValue.toggle() } } label: {
+                    Image(systemName: unreadOnly.wrappedValue ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        .font(.system(size: 20))
+                        .foregroundStyle(unreadOnly.wrappedValue ? Color.green : Ink.muted)
+                        .frame(width: 32, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Unread Only".ui)
+                .accessibilityValue(unreadOnly.wrappedValue ? "On".ui : "Off".ui)
             }
         }
         .font(.system(size: 16))

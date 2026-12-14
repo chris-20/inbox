@@ -142,22 +142,6 @@ struct MailList: View {
             }
         } else {
             ToolbarItem(placement: .topBarLeading) { MenuButton() }
-            ToolbarItem(placement: .topBarTrailing) {
-                // Its own round button; filled green while only unread mail shows.
-                if store.unreadOnly {
-                    Button { withAnimation(.snappy) { store.unreadOnly = false } } label: {
-                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
-                    }
-                    .buttonStyle(.glassProminent).tint(.green)
-                    .accessibilityValue("On".ui)
-                } else {
-                    Button { withAnimation(.snappy) { store.unreadOnly = true } } label: {
-                        Label("Unread Only".ui, systemImage: "line.3.horizontal.decrease")
-                    }
-                    .accessibilityValue("Off".ui)
-                }
-            }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             // As in Mail: Select at the top right starts choosing (holding a mail does too).
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Select".ui) { withAnimation(.snappy) { store.selecting = true; picked = [] } }
