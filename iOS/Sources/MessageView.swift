@@ -13,7 +13,9 @@ struct MessageView: View {
     /// How far past the end the page is pulled (points), and whether that's far enough.
     @State private var pull: CGFloat = 0
     @State private var holding: Task<Void, Never>?
-    private static let pullToNext: CGFloat = 70
+    private static let pullToNext: CGFloat = 110
+    /// The hint's height plus a little air above it.
+    private static let hintHeight: CGFloat = 82
     /// HTML mail from edge to edge, no rounded card around it. False: the card with the 20-pt margins, as before.
     static let edgeToEdge = true
     @Environment(PhoneStore.self) private var store
@@ -174,7 +176,8 @@ struct MessageView: View {
         // The mail ends where it ends; pulled past it, the next one shows in the space that opens,
         // and holding there (or letting go) opens it.
         .overlay(alignment: .bottom) {
-            if let next, pull > 6 {
+            // Only in the space the pull opens: it hangs just under the mail's end and follows it.
+            if let next, pull > Self.hintHeight {
                 VStack(spacing: 4) {
                     Image(systemName: pull >= Self.pullToNext ? "arrow.up.circle.fill" : "arrow.up.circle").font(.system(size: 22))
                     Text(pull >= Self.pullToNext ? "Hold or let go for the next mail".ui : "Pull for the next mail".ui).font(.system(size: 13, weight: .semibold))
@@ -182,8 +185,9 @@ struct MessageView: View {
                 }
                 .foregroundStyle(Ink.muted)
                 .frame(maxWidth: .infinity).padding(.horizontal, 20)
-                .padding(.bottom, min(pull, 140) / 2 + 70)
-                .opacity(min(1, pull / Self.pullToNext))
+                .frame(height: Self.hintHeight - 12)
+                .padding(.bottom, pull - Self.hintHeight)
+                .opacity(min(1, (pull - Self.hintHeight) / 30))
                 .allowsHitTesting(false)
             }
         }
