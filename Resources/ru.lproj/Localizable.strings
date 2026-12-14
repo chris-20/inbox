@@ -1091,3 +1091,5 @@
 /* Quick event entry */
 "Location" = "Место";
 "Title, or “Lunch with Anna Fri 1pm at Café”" = "Название или «Обед с Анной пт 13:00 в кафе»";
+"Offer Free Times" = "Предложить свободное время";
+"No free hours found in the next working days, or Calendar isn't allowed." = "В ближайшие рабочие дни нет свободного времени, или нет доступа к Календарю.";

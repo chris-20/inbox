@@ -1091,3 +1091,5 @@
 /* Quick event entry */
 "Location" = "Ort";
 "Title, or “Lunch with Anna Fri 1pm at Café”" = "Titel, oder „Mittagessen mit Anna Fr 13 Uhr im Café“";
+"Offer Free Times" = "Freie Zeiten anbieten";
+"No free hours found in the next working days, or Calendar isn't allowed." = "In den nächsten Arbeitstagen ist nichts frei, oder Inbox darf nicht auf den Kalender zugreifen.";

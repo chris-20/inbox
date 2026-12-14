@@ -1091,3 +1091,5 @@
 /* Quick event entry */
 "Location" = "Địa điểm";
 "Title, or “Lunch with Anna Fri 1pm at Café”" = "Tiêu đề, hoặc “Ăn trưa với Anna thứ Sáu 1pm at Café”";
+"Offer Free Times" = "Đề xuất giờ rảnh";
+"No free hours found in the next working days, or Calendar isn't allowed." = "Không có giờ rảnh trong những ngày làm việc tới, hoặc Inbox chưa được phép dùng Lịch.";

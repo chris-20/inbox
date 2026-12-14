@@ -1091,3 +1091,5 @@
 /* Quick event entry */
 "Location" = "地点";
 "Title, or “Lunch with Anna Fri 1pm at Café”" = "标题，或“Lunch with Anna Fri 1pm at Café”";
+"Offer Free Times" = "提供空闲时间";
+"No free hours found in the next working days, or Calendar isn't allowed." = "接下来几个工作日没有空闲时间，或未允许访问日历。";

@@ -4,6 +4,7 @@ import InboxCore
 /// Writing: a new mail, a reply (quote below), a forward, or one taken back with Undo.
 struct ComposeView: View {
     @Environment(PhoneStore.self) private var store
+    @Environment(PhoneCalendar.self) private var calendar
     @Environment(\.dismiss) private var dismiss
     let start: PhoneStore.Compose
 
@@ -48,6 +49,14 @@ struct ComposeView: View {
                         .focused($field, equals: .body)
                         .frame(minHeight: 280)
                         .font(.system(size: 16))
+                    Button {
+                        Task {
+                            guard let free = await calendar.freeTimesText() else { error = "No free hours found in the next working days, or Calendar isn't allowed.".ui; return }
+                            let at = FreeTimes.insertionPoint(in: text)
+                            let before = text[..<at]
+                            text.insert(contentsOf: (before.isEmpty || before.hasSuffix("\n") ? "" : "\n") + free + "\n", at: at)
+                        }
+                    } label: { Label("Offer Free Times".ui, systemImage: "calendar.badge.clock") }
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }

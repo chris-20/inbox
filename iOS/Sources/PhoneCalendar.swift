@@ -22,6 +22,8 @@ final class PhoneCalendar {
         var notes: String?
         var repeats: String?
         var alarmMinutes: Int?
+        /// Marked as free in Calendar (birthdays, holidays): it doesn't take the time.
+        var free = false
 
         /// "From Mara's mail": written into the notes when added from a mail.
         var fromMail: String? {
@@ -144,13 +146,28 @@ final class PhoneCalendar {
         try store.save(e, span: .thisEvent, commit: true)
     }
 
+    /// The next working days' free hours, written out for a mail ("Tue 15 Dec: 9:00 – 11:00, 14:00 – 18:00").
+    /// Asks for Calendar first; nil when it isn't allowed.
+    func freeTimesText() async -> String? {
+        if !demo, !allowed { await ask() }
+        guard allowed || demo else { return nil }
+        let now = Date()
+        let busy = events(from: now, to: now.addingTimeInterval(21 * 86_400))
+            .filter { !$0.free && !$0.allDay }.map { DateInterval(start: $0.start, end: max($0.start, $0.end)) }
+        let d = UserDefaults.standard
+        let hours = FreeTimes.hours(dayStart: d.object(forKey: "calendarDayStart") as? Int ?? 0, dayEnd: d.object(forKey: "calendarDayEnd") as? Int ?? 24)
+        let days = FreeTimes.find(busy: busy, now: now, hours: hours)
+        return days.isEmpty ? nil : FreeTimes.text(days)
+    }
+
     func ekEvent(_ id: String) -> EKEvent? { demo ? nil : store.event(withIdentifier: id) }
 
     private static func make(_ e: EKEvent) -> Event {
         Event(id: e.calendarItemIdentifier + "|" + String(e.startDate.timeIntervalSince1970), title: e.title ?? "",
               start: e.startDate, end: e.endDate, allDay: e.isAllDay, calendar: e.calendar.title, calendarID: e.calendar.calendarIdentifier,
               color: UIColor(cgColor: e.calendar.cgColor), location: e.location, url: e.url, notes: e.notes,
-              repeats: e.recurrenceRules?.first.map(describe), alarmMinutes: e.alarms?.first.map { Int(-$0.relativeOffset / 60) })
+              repeats: e.recurrenceRules?.first.map(describe), alarmMinutes: e.alarms?.first.map { Int(-$0.relativeOffset / 60) },
+              free: e.availability == .free)
     }
 
     /// "Every other week", "Every day": whole phrases, so each language can word them its way.

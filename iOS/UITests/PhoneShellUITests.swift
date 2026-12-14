@@ -219,6 +219,19 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertEqual(app.textFields["Location"].firstMatch.value as? String, "Café Bloom")
     }
 
+    /// Offer Free Times writes the next working days' free hours into the mail.
+    func testOfferFreeTimes() {
+        let new = app.buttons["New Message"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        new.tap()
+        let offer = app.buttons["Offer Free Times"].firstMatch
+        XCTAssertTrue(offer.waitForExistence(timeout: 3))
+        offer.tap()
+        let body = app.textViews.firstMatch
+        let filled = NSPredicate(format: "value CONTAINS %@", " – ")
+        wait(for: [expectation(for: filled, evaluatedWith: body)], timeout: 3)
+    }
+
     /// Calendar search finds events by title.
     func testCalendarSearch() {
         app.buttons["Calendar"].firstMatch.tap()

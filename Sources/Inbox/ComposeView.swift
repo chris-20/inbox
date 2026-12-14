@@ -208,6 +208,9 @@ struct ComposeView: View {
                 } label: { Image(systemName: "doc.text").accessibilityLabel("Templates") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .help("Templates")
+                Button { Task { await offerFreeTimes() } } label: { Image(systemName: "calendar.badge.clock").accessibilityLabel("Offer Free Times") }
+                    .buttonStyle(.borderless)
+                    .help("Offer Free Times: your free hours of the next working days, from your calendar")
                 Button { importing = true } label: { Image(systemName: "paperclip").accessibilityLabel("Attach Files…") }
                     .buttonStyle(.borderless)
                     .help("Attach Files… (⇧⌘A)")
@@ -326,6 +329,25 @@ struct ComposeView: View {
         let from = text.index(text.startIndex, offsetBy: t.start)
         text.replaceSubrange(from..<text.index(from, offsetBy: t.length), with: s.text)
         typing = nil
+    }
+
+    /// Your free hours of the next working days, above the signature and the quoted mail.
+    private func offerFreeTimes() async {
+        let model = CalendarModel.shared
+        if !model.allowed { await model.ask() }
+        guard model.allowed else { return }
+        let now = Date(), store = model.events
+        let busy = store.events(matching: store.predicateForEvents(withStart: now, end: now.addingTimeInterval(21 * 86_400), calendars: nil))
+            .filter { !$0.isAllDay && $0.availability != .free }
+            .map { DateInterval(start: $0.startDate, end: max($0.startDate, $0.endDate)) }
+        let d = UserDefaults.standard
+        let hours = FreeTimes.hours(dayStart: d.object(forKey: "calendarDayStart") as? Int ?? 0, dayEnd: d.object(forKey: "calendarDayEnd") as? Int ?? 24)
+        let days = FreeTimes.find(busy: busy, now: now, hours: hours)
+        guard !days.isEmpty else { return }
+        let at = FreeTimes.insertionPoint(in: text)
+        let before = text[..<at]
+        text.insert(contentsOf: (before.isEmpty || before.hasSuffix("\n") ? "" : "\n") + FreeTimes.text(days) + "\n", at: at)
+        focus = .body
     }
 
     /// A template's text above what's there (the signature, a quote); its subject if there's none yet.
